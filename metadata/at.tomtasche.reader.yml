@@ -1040,6 +1040,7 @@ Builds:
     sudo:
       - apt-get update
       - apt-get install -y build-essential ccache cmake ninja-build pkgconf pipx python3
+        nodejs
       - PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install conan
     gradle:
       - foss
@@ -1055,6 +1056,14 @@ Builds:
       - git checkout "v$core"
       - sed -i -e "s/ndk_version = \"[^\"]*\"/ndk_version = \"$(basename $$NDK$$)\"/"
         .github/config/conan/profiles/android.jinja
+      - conan install . --output-folder build-formula -o '&:with_wasm=True' --profile:host
+        .github/config/conan/profiles/emscripten-wasm-no-eh -s:h compiler.cppstd=23
+        --lockfile-partial --build missing
+      - cmake -B build-formula -S . -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
+        -DBUILD_SHARED_LIBS=OFF -DODR_WASM=ON -DODR_CLI=OFF -DODR_WITH_HTTP_SERVER=OFF
+        -DODR_TEST=OFF
+      - cmake --build build-formula --target odr_formula_wasm
+      - export ODR_FORMULA_MODULE=$PWD/build-formula/wasm/formula/odr-formula.js
       - popd
       - pushd $$OpenDocument.core$$/android
       - gradle publishToMavenLocal -Podr.version="$core"
