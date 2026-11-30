@@ -1,12 +1,13 @@
 AntiFeatures:
   NonFreeNet:
     en-US: Relies on the "Where The ISS At?" API (api.wheretheiss.at) for real-time
-      ISS location tracking and The Space Devs API (thespacedevs.com) for space launch
-      data and imagery. Both are free to use but their server-side code is not open
-      source.
+      ISS location tracking, CelesTrak (celestrak.org) for live satellite orbital
+      elements, The Space Devs API (thespacedevs.com) for space launch data and imagery,
+      and Solar System OpenData (api.le-systeme-solaire.net) for celestial body data.
+      All are free to use but their server-side code is not open source.
   TetheredNet:
     en-US: Relies on the NASA APOD API (apod.nasa.gov) for daily space pictures and
-      a self-hosted proxy (asteria.o4bit.space) to serve the data. The proxy source
+      a self-hosted proxy (asteria.o4bit.dev) to serve the data. The proxy source
       code is open source (MIT) but the app depends on that specific server instance.
 Categories:
   - Science & Education
@@ -91,9 +92,29 @@ Builds:
       https://github.com/O4bit/Project-Asteria/releases/download/%v-Release/app-release.apk
     prebuild: sed -i -e '/jvmToolchain/d' build.gradle.kts
 
+  - versionName: 5.0.0
+    versionCode: 57
+    commit: c457e4b38c0c7f4038c8e3ddd2ec342eb85189c4
+    subdir: app
+    gradle:
+      - foss
+    binary: 
+      https://github.com/O4bit/Project-Asteria/releases/download/%v-Release/app-foss-release.apk
+    prebuild:
+      - sed -i -e '/jvmToolchain/d' build.gradle.kts
+      - sed -i -e '/playImplementation/d' build.gradle.kts
+      - sed -i -e '/com\.google\.gms/d' build.gradle.kts
+      - sed -i -e '/com\.google\.firebase/d' build.gradle.kts
+      - sed -i -e '/google\.services/d' ../build.gradle.kts
+      - sed -i -e '/firebase\.crashlytics/d' ../build.gradle.kts
+      - sed -i -e '/firebase/d' ../gradle/libs.versions.toml
+      - sed -i -e '/google-services/d' ../gradle/libs.versions.toml
+      - sed -i -e '/foojay-resolver/d' ../settings.gradle.kts
+      - rm -rf src/play
+
 AllowedAPKSigningKeys: 93242a0177d92d25f83ce43006b808900f08284300dca35c895509f7823ede19
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 4.6.1
-CurrentVersionCode: 52
+CurrentVersion: 5.0.0
+CurrentVersionCode: 57
