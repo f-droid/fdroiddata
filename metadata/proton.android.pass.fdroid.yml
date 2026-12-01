@@ -2005,6 +2005,32 @@ Builds:
     gradleprops:
       - apkBuild=true
 
+  - versionName: 1.43.0
+    versionCode: 14300000
+    commit: 461379fa8d50bc95e7559bf16f3dfab98972aa9c
+    subdir: app
+    gradle:
+      - fdroid
+      - prod
+    rm:
+      - pass/in-app-updates/impl
+      - pass/in-app-review/impl
+      - gradle/init.d/proton-maven-cache.init.gradle.kts
+    prebuild:
+      - echo -e "\norg.gradle.jvmargs=-Xms4g -Xmx8g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+        -XX:MaxMetaspaceSize=2g" >> ../gradle.properties
+      - sed -i -e '/plugins {/,/^}/d' -e '/develocity {/,/^}/d' -e '/includeCoreBuild
+        {/,/^}/d' ../settings.gradle.kts
+      - sed -i -e 's|System.getenv().containsKey("CI")|true|g' -e '/jvmToolchain/s/17/21/'
+        ../build.gradle.kts
+      - sed -i -e 's/+ jobId//' -e '/signingConfigs/d' -e '/signingConfig/,/}$/d'
+        -e '/io.sentry.android.gradle/d' -e '/sentry {/,/^}/d' build.gradle.kts
+      - sed -i -e '/libs.android.installreferrer/d' ../pass/install-referrer/impl/build.gradle.kts
+      - sed -i -e '/jvmTarget/s/17/21/' ../pass/crypto/api/build.gradle.kts 
+        ../build-logic/module-generator/src/main/kotlin/proton/android/pass/plugins/modulegen/StringBuilderExt.kt
+    gradleprops:
+      - apkBuild=true
+
 MaintainerNotes: |
   The protoncore library should only be needed when building the gopenpgp library, and the exact tag should not matter.
   The proton-pass-contents-proto-definition srclib is checked out at 1.1.2 initially, but then the exact version is extracted from the settings.gradle.kts file and checked out at build time.
@@ -2012,5 +2038,5 @@ MaintainerNotes: |
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: metadata/fdroid_version.txt|versionCode=(\d+)|.|versionName=(.*)
-CurrentVersion: 1.41.5
-CurrentVersionCode: 14105000
+CurrentVersion: 1.43.0
+CurrentVersionCode: 14300000
