@@ -251,9 +251,26 @@ Builds:
     gradleprops:
       - voyager.enableAbiSplits=true
 
+  - versionName: 1.16.1
+    versionCode: 26
+    commit: 53b52d8afcf70680af1c244daf60bb8b7f51761b
+    subdir: app
+    sudo:
+      - export CPUS_MAX=16
+      - export CPUS=$(getconf _NPROCESSORS_ONLN)
+      - for (( c=$CPUS_MAX; c<$CPUS; c++ )) ; do echo 0 > /sys/devices/system/cpu/cpu$c/online
+        ; done
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-universal-release-unsigned.apk
+    prebuild: sed -i -e 's/Xmx2048m/Xmx8g -XX:+UseParallelGC -XX:MaxMetaspaceSize=2g/'
+      ../gradle.properties
+    gradleprops:
+      - voyager.enableAbiSplits=true
+
 AllowedAPKSigningKeys: db496277d456751abe8ca6405026337c81a561a134e38d49c8e21fb8f036badf
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.16.0
-CurrentVersionCode: 25
+CurrentVersion: 1.16.1
+CurrentVersionCode: 26
