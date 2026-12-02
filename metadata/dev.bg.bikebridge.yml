@@ -108,9 +108,27 @@ Builds:
       - yes
     prebuild: sed -i -e '/isEnable/d' build.gradle.kts
 
+  - versionName: 0.3.3
+    versionCode: 15
+    commit: e456f1c4da51dfbea338785c53fffbe5f50b33f7
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless
+      - update-alternatives --auto java
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    prebuild: sed -i -e '/isEnable/d' build.gradle.kts
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
 AllowedAPKSigningKeys: 3956533c542218349b5f3f7f3d3a6926060c1a0cdf32d6e58ea1de3a36c21213
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.3.2
-CurrentVersionCode: 14
+CurrentVersion: 0.3.3
+CurrentVersionCode: 15
