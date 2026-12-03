@@ -1,0 +1,86 @@
+Categories:
+  - Mental Health
+  - Note
+  - Writing
+License: AGPL-3.0-only
+AuthorName: ZhuJHua
+AuthorWebSite: https://github.com/ZhuJHua
+WebSite: https://docs.moodiary.net
+SourceCode: https://github.com/ZhuJHua/moodiary
+IssueTracker: https://github.com/ZhuJHua/moodiary/issues
+Changelog: https://github.com/ZhuJHua/moodiary/blob/HEAD/CHANGELOG.md
+
+AutoName: Moodiary
+
+RepoType: git
+Repo: https://github.com/ZhuJHua/moodiary.git
+Binaries: 
+  https://github.com/ZhuJHua/moodiary/releases/download/v%v/moodiary-%v-android-arm64.apk
+
+Builds:
+  - versionName: 2.10.1
+    versionCode: 100
+    commit: d156c76183945a5a51013792034f1ee2e4302c37
+    subdir: mobile
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends cmake ninja-build jq build-essential
+        pkg-config rustup
+      - mkdir -p /home/runner/work/moodiary
+      - chown -R vagrant /home/runner
+    output: build/app/outputs/flutter-apk/app-production-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - mobile/ios
+    prebuild:
+      - flutterVersion=$(jq -r '.flutter' ../.fvmrc)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -B stable $flutterVersion
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - rustVersion=$(sed -nE 's/^channel = "([^"]+)"/\1/p' ../packages/foundation/fast_image/rust/rust-toolchain.toml)
+      - '[[ $rustVersion ]]'
+      - pushd ../packages/foundation/fast_image/rust
+      - rustup show active-toolchain
+      - popd
+      - rustup default $rustVersion
+      - command -v cargo-about >/dev/null || cargo install cargo-about --version 0.9.2
+        --locked --features cli
+      - export repo=/home/runner/work/moodiary/moodiary
+      - cd ../..
+      - mv cn.yooss.moodiary $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - pushd mobile
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - popd
+      - mv $repo cn.yooss.moodiary
+    scandelete:
+      - .pub-cache
+    build:
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - export ANDROID_NDK_HOME=$$NDK$$
+      - export ANDROID_NDK_ROOT=$$NDK$$
+      - export ANDROID_NDK=$$NDK$$
+      - export repo=/home/runner/work/moodiary/moodiary
+      - cd ../..
+      - mv cn.yooss.moodiary $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd mobile
+      - $$flutter$$/bin/flutter build apk --flavor production --release --target-platform
+        android-arm64
+      - popd
+      - popd
+      - mv $repo cn.yooss.moodiary
+    ndk: r28c
+
+AllowedAPKSigningKeys: 3b040fea02f910f989dcd63a07e59a8c089fc47e9f8ab4be192ac99c25cfb5e9
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+UpdateCheckData: mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 2.10.1
+CurrentVersionCode: 100
