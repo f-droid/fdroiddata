@@ -1,0 +1,110 @@
+AntiFeatures:
+  TetheredNet:
+    en-US: Accounts, training rounds and recordings come from the Dacit server on
+      Wikimedia Toolforge (dacit.toolforge.org); the app cannot run without it.
+    de-DE: Konten, Übungsrunden und Aufnahmen kommen vom Dacit-Server auf Wikimedia
+      Toolforge (dacit.toolforge.org); ohne ihn kann die App nicht funktionieren.
+Categories:
+  - Educational Game
+  - Health Manager
+License: GPL-3.0-or-later
+AuthorName: Kristbaum
+WebSite: https://dacit.toolforge.org
+SourceCode: https://gitlab.wikimedia.org/kristbaum/dacit
+
+AutoName: dacit
+
+RepoType: git
+Repo: https://gitlab.wikimedia.org/kristbaum/dacit.git
+
+Builds:
+  - versionName: 3.0.3
+    versionCode: 221
+    commit: ea4c32ecc25feb16535802df7aaffa1b741c73a0
+    subdir: dacit
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - api
+      - dacit/build
+      - dacit/ios
+      - dacit/web
+      - migration_helper
+      - tools
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - dacit/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+
+  - versionName: 3.0.3
+    versionCode: 222
+    commit: ea4c32ecc25feb16535802df7aaffa1b741c73a0
+    subdir: dacit
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - api
+      - dacit/build
+      - dacit/ios
+      - dacit/web
+      - migration_helper
+      - tools
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - dacit/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm64
+
+  - versionName: 3.0.3
+    versionCode: 223
+    commit: ea4c32ecc25feb16535802df7aaffa1b741c73a0
+    subdir: dacit
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - api
+      - dacit/build
+      - dacit/ios
+      - dacit/web
+      - migration_helper
+      - tools
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - dacit/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-x64
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+UpdateCheckData: dacit/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 3.0.3
+CurrentVersionCode: 223
