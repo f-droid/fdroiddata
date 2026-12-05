@@ -4,8 +4,8 @@ Categories:
   - Security
 License: GPL-3.0-or-later
 AuthorName: Hans Bjørck-Braun
-AuthorWebSite: https://deltasync.bjoerck-braun.dk
-WebSite: https://deltasync.bjoerck-braun.dk
+AuthorWebSite: https://deltasync.org
+WebSite: https://deltasync.org
 SourceCode: https://gitlab.com/Star95/keepass-deltasync
 IssueTracker: https://gitlab.com/Star95/keepass-deltasync/-/issues
 Changelog: https://gitlab.com/Star95/keepass-deltasync/-/blob/HEAD/CHANGELOG.md
@@ -145,9 +145,42 @@ Builds:
       - unzip -p deltasync.aar classes.jar > deltasync-classes.jar
     ndk: 25.2.9519653
 
+  - versionName: 0.4.9
+    versionCode: 15
+    commit: e098cf0dfaee50abe10c0840a9bbb6d1e84de216
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y -t trixie-backports golang-1.27-go
+    gradle:
+      - yes
+    srclibs:
+      - go@go1.26.3
+    prebuild: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+    build:
+      - export GOROOT_BOOTSTRAP=/usr/lib/go-1.27
+      - pushd $$go$$/src
+      - ./make.bash
+      - popd
+      - export GOROOT=$$go$$
+      - export GOPATH="$HOME/go"
+      - export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+      - export ANDROID_NDK_HOME=$$NDK$$
+      - cd ../../client
+      - go install golang.org/x/mobile/cmd/gomobile
+      - go install golang.org/x/mobile/cmd/gobind
+      - gomobile init
+      - mkdir -p ../android/libs
+      - export LDF=-extldflags=-Wl,-z,max-page-size=16384
+      - gomobile bind -trimpath -androidapi 21 -ldflags=$LDF -o d.aar ./mobile
+      - mv d.aar ../android/libs/deltasync.aar
+      - cd ../android/libs
+      - unzip -p deltasync.aar classes.jar > deltasync-classes.jar
+    ndk: 25.2.9519653
+
 AllowedAPKSigningKeys: 476e556a66d2614c6e43509fcc081ff54f1334e39f0ca1162e606c51ebd50d68
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^android/v[\d.]+$
-CurrentVersion: 0.4.7
-CurrentVersionCode: 12
+CurrentVersion: 0.4.9
+CurrentVersionCode: 15
