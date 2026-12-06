@@ -36,7 +36,7 @@ Builds:
     prebuild:
       - flutterVersion=$(jq -r '.flutter' ../.fvmrc)
       - '[[ $flutterVersion ]]'
-      - git -C $$flutter$$ checkout -B stable $flutterVersion
+      - git -C $$flutter$$ checkout -f -B stable $flutterVersion
       - export PATH="$HOME/.cargo/bin:$PATH"
       - rustVersion=$(sed -nE 's/^channel = "([^"]+)"/\1/p' ../packages/foundation/fast_image/rust/rust-toolchain.toml)
       - '[[ $rustVersion ]]'
@@ -64,6 +64,12 @@ Builds:
       - export ANDROID_NDK_HOME=$$NDK$$
       - export ANDROID_NDK_ROOT=$$NDK$$
       - export ANDROID_NDK=$$NDK$$
+      - sde=$(git log -1 --format=%ct)
+      - mkdir -p "$HOME/.cargo"
+      - cfg="$HOME/.cargo/config.toml"
+      - echo '[env]' > "$cfg"
+      - echo 'TZ = "UTC"' >> "$cfg"
+      - echo "SOURCE_DATE_EPOCH = \"$sde\"" >> "$cfg"
       - export repo=/home/runner/work/moodiary/moodiary
       - cd ../..
       - mv cn.yooss.moodiary $repo
