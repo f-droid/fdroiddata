@@ -1839,8 +1839,42 @@ Builds:
       - rspack --mode production
       - cordova build android --release -- --packageType=apk
 
+  - versionName: 1.13.8
+    versionCode: 1029
+    commit: c6990bfd2bb5c1f798d698ae5e8d244378a4b904
+    subdir: platforms/android/app
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky npm
+    gradle:
+      - paid
+      - fdroid
+    rm:
+      - platforms/android/app/src/store/jniLibs
+      - src/plugins/proot
+    prebuild:
+      - sed -i -e '/core.google.shortcuts/d' -e '/play.services.ads/d' -e '/user.messaging.platform/d'
+        -e '/billing.client/d' -e 's/signingConfigs.getByName("release").storeFile
+        != null/false/' build.gradle.kts
+      - sed -i -e '/core-google-shortcuts/d' -e '/play-services-ads/d' -e '/user-messaging-platform/d'
+        -e '/billingclient/d' ../gradle/libs.versions.toml
+      - sed -i -e 's/9.8.0-rc-3/9.8.0/g' -e '/distributionSha256Sum/d' ../gradle/wrapper/gradle-wrapper.properties
+      - sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - cd ../../..
+      - node dev/storage_manager.mjs y
+      - NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false npm ci
+    scandelete:
+      - node_modules
+      - platforms/ios
+    build:
+      - cd ../../..
+      - node -e 'require("./dev/sync").sync()'
+      - ACODE_PLATFORM=android ACODE_FDROID=true ./node_modules/.bin/rspack --mode
+        production
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v?[\d.]+$
-UpdateCheckData: config.xml|android-versionCode="(\d+)"|.|version="([\d.]+)"
-CurrentVersion: 1.13.5
-CurrentVersionCode: 1011
+UpdateCheckData: package.json|"versionCode":\s*(\d+)|.|"version":\s*"([\d.]+)"
+CurrentVersion: 1.13.8
+CurrentVersionCode: 1029
