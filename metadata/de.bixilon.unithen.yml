@@ -113,10 +113,35 @@ Builds:
     gradleprops:
       - fdroid=true
 
+  - versionName: 1.3.3
+    versionCode: 9
+    commit: 2a0fee9bf2dbc92b29489afbec8263d963756e65
+    subdir: app
+    gradle:
+      - yes
+    srclibs:
+      - zxing-cpp@v3.1.1
+    prebuild:
+      - git -C $$zxing-cpp$$ checkout -f $(cat libs/zxingcpp.ref)
+      - cat libs/zxingcpp.cmake $$zxing-cpp$$/wrappers/android/zxingcpp/src/main/cpp/CMakeLists.txt
+        > CMakeLists.txt
+      - mv CMakeLists.txt $$zxing-cpp$$/wrappers/android/zxingcpp/src/main/cpp/CMakeLists.txt
+    scandelete:
+      - app/libs
+    build:
+      - pushd $$zxing-cpp$$
+      - cd wrappers/android/zxingcpp
+      - gradle assembleRelease
+      - popd
+      - cp $$zxing-cpp$$/wrappers/android/zxingcpp/build/outputs/aar/zxingcpp-release.aar
+        libs/zxingcpp-release.aar
+    gradleprops:
+      - fdroid=true
+
 AllowedAPKSigningKeys: f44dcdebfb54333fa205ff11eaa5aa1f47cde8217dd63a9fd979cd1fcf6d4241
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: fdroid.txt|\n(\d+)|.|v(.*)
-CurrentVersion: 1.3.2
-CurrentVersionCode: 8
+CurrentVersion: 1.3.3
+CurrentVersionCode: 9
