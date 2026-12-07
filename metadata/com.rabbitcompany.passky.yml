@@ -1,14 +1,14 @@
 Categories:
   - Password & 2FA
   - Security
-License: GPL-3.0-only
+License: EUPL-1.2
 AuthorName: Žiga Zajc
 AuthorEmail: info@rabbit-company.com
 AuthorWebSite: https://rabbit-company.com
 WebSite: https://passky.org
-SourceCode: https://github.com/Rabbit-Company/Passky-Android
-IssueTracker: https://github.com/Rabbit-Company/Passky-Android/issues
-Changelog: https://github.com/Rabbit-Company/Passky-Android/releases
+SourceCode: https://github.com/Rabbit-Company/Passky-Client
+IssueTracker: https://github.com/Rabbit-Company/Passky-Client/issues
+Changelog: https://github.com/Rabbit-Company/Passky-Client/releases
 Donate: https://github.com/sponsors/Rabbit-Company
 Liberapay: RabbitCompany
 OpenCollective: rabbit-company
@@ -16,7 +16,7 @@ OpenCollective: rabbit-company
 AutoName: Passky
 
 RepoType: git
-Repo: https://github.com/Rabbit-Company/Passky-Android.git
+Repo: https://github.com/Rabbit-Company/Passky-Client.git
 
 Builds:
   - versionName: 7.0.0
@@ -41,7 +41,37 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 10.2.0
+    versionCode: 10002000
+    commit: 9209d171a637cd408583e23011b08c4571f7a216
+    subdir: src-tauri/gen/android
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential curl unzip rustup
+      - curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip
+      - echo "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb  /tmp/bun.zip"
+        | sha256sum -c -
+      - unzip -qo /tmp/bun.zip -d /opt
+      - ln -sf /opt/bun-linux-x64/bun /usr/local/bin/bun
+      - ln -sf /opt/bun-linux-x64/bun /usr/local/bin/bunx
+    output: app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+    build:
+      - rustup set profile minimal
+      - rustup default 1.100.1
+      - rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android
+        x86_64-linux-android
+      - export RUSTFLAGS="--remap-path-prefix=$HOME=/build"
+      - export NDK_HOME=$$NDK$$
+      - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > gradlew
+      - chmod +x gradlew
+      - cd ../../..
+      - bun install --frozen-lockfile
+      - bunx tauri android build --apk --ci -- --locked
+    ndk: 29.0.14206865
+
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
-CurrentVersion: 7.1.0
-CurrentVersionCode: 14
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: 
+  src-tauri/tauri.conf.json|"versionCode":\s*(\d+)|package.json|"version":\s*"([^"]+)"
+CurrentVersion: 10.2.0
+CurrentVersionCode: 10002000
