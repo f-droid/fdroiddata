@@ -1,0 +1,51 @@
+AntiFeatures:
+  Tracking:
+    en-US: Signs in anonymously to Supabase to count active users and time occasional
+      feedback prompts.
+Categories:
+  - Note
+License: AGPL-3.0-only
+AuthorName: Jack Barker
+WebSite: https://openkeep.net
+SourceCode: https://github.com/HotshotJacko1/Open-Keep
+IssueTracker: https://github.com/HotshotJacko1/Open-Keep/issues
+Changelog: https://github.com/HotshotJacko1/Open-Keep/blob/main/public/CHANGELOG.md
+
+AutoName: Open Keep
+
+RepoType: git
+Repo: https://github.com/HotshotJacko1/Open-Keep.git
+Binaries: 
+  https://github.com/HotshotJacko1/Open-Keep/releases/download/v%v/OpenKeep-%v-fdroid.apk
+
+Builds:
+  - versionName: 6.3.0
+    versionCode: 62
+    commit: cfa40176479a008fe1b42ea4d9d860bbc6a22ac6
+    subdir: android
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+      - npm install -g corepack
+    gradle:
+      - fdroid
+    output: app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk
+    rm:
+      - android/gradle/gradle-daemon-jvm.properties
+    prebuild:
+      - sed -i -e '/foojay/d' settings.gradle
+      - cd ..
+      - export VITE_APP_FLAVOR=fdroid
+      - corepack pnpm install --frozen-lockfile
+      - corepack pnpm run build
+      - corepack pnpm exec cap sync android
+    scandelete:
+      - node_modules/.pnpm
+
+AllowedAPKSigningKeys: ec67602c9990e039b8c089ca17c141931678c252bed5bc7c53d4218f1eded730
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 6.3.0
+CurrentVersionCode: 62
