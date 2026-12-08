@@ -1,0 +1,46 @@
+Categories:
+  - Role-Playing Game
+License: MIT
+AuthorName: Luke Steuber
+AuthorWebSite: https://lukesteuber.com/
+WebSite: https://naqbu.com/
+SourceCode: https://github.com/lukeslp/naqbu-game
+IssueTracker: https://github.com/lukeslp/naqbu-game/issues
+
+AutoName: Naqbu
+
+RepoType: git
+Repo: https://github.com/lukeslp/naqbu-game.git
+Binaries: https://github.com/lukeslp/naqbu-game/releases/download/v%v/naqbu-%v.apk
+
+Builds:
+  - versionName: 0.1.530
+    versionCode: 530
+    commit: b8b880816e9d3130cd43870156b742b90cc5153f
+    subdir: shells/android/android/app
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+      - npm install -g pnpm@10.18.0
+    init:
+      - cd ../../../..
+      - pnpm install --frozen-lockfile
+      - pnpm build:native
+      - cd shells/android
+      - pnpm install --frozen-lockfile
+      - pnpm exec cap sync android
+    gradle:
+      - yes
+    scandelete:
+      - node_modules
+      - shells/android/node_modules/.pnpm/@capacitor+cli@*/node_modules/@capacitor/cli/assets
+
+AllowedAPKSigningKeys: 086a4a32dddba9817bd8c00214a30618be3782c6596efd345b08c9e2bb8cee32
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: 
+  shells/android/android/version.properties|versionCode=(\d+)|shells/android/android/version.properties|versionName=(.+)
+CurrentVersion: 0.1.530
+CurrentVersionCode: 530
