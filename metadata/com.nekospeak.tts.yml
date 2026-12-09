@@ -1,0 +1,60 @@
+Categories:
+  - Text to Speech
+License: GPL-3.0-or-later
+AuthorName: siva-sub
+SourceCode: https://github.com/siva-sub/NekoSpeak
+IssueTracker: https://github.com/siva-sub/NekoSpeak/issues
+Changelog: https://github.com/siva-sub/NekoSpeak/releases
+
+AutoName: NekoSpeak
+
+RepoType: git
+Repo: https://github.com/siva-sub/NekoSpeak.git
+Binaries: 
+  https://github.com/siva-sub/NekoSpeak/releases/download/v%v/NekoSpeak-%v-fdroid-arm64.apk
+
+Builds:
+  - versionName: 1.5.9
+    versionCode: 26
+    commit: fedab0d850e98d001c10649fa0de50f22642164a
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential
+    init: ../scripts/fdroid/native-fetch.sh
+    gradle:
+      - yes
+    rm:
+      - fdroid-upstream
+      - app/src/main/jniLibs
+      - service/src/withMlKit
+      - app/src/withLiteRt
+      - app/src/main/assets/espeak-ng-data
+      - app/src/main/assets/open_jtalk_dic
+      - app/src/main/assets/misaki/pos
+      - app/src/main/assets/mithi_tiny
+      - app/src/main/assets/piper
+      - app/src/main/assets/pocket
+      - data/src/main/assets/gradium_voices
+      - package.json
+      - app/src/androidTest/assets/misaki_fixtures/corpus-survey.json.gz
+    scanignore:
+      - fdroid-input/espeak-ng/phsource/*/*
+    build:
+      - cd ..
+      - sdkmanager "cmake;3.22.1" "platforms;android-37.2" "build-tools;37.0.0"
+      - export PATH="$$SDK$$/cmake/3.22.1/bin:$PATH" ANDROID_NDK_HOME="$$NDK$$"
+      - scripts/fdroid/native-build.sh
+      - scripts/fdroid/speech-data.sh
+    ndk: 28.2.13676358
+    gradleprops:
+      - fdroidBuild=true
+    postbuild: python3 ../scripts/fdroid/check-apk.py $$OUT$$
+
+AllowedAPKSigningKeys: 0f9e1865041815fa9a33b714a7281ce8c97eb1424686d7b446196b181d1f1c8a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^fdroid-v[0-9]+[.][0-9]+[.][0-9]+$
+CurrentVersion: 1.5.9
+CurrentVersionCode: 26
