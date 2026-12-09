@@ -42,8 +42,6 @@ Builds:
       - sed -i 
         's/android.enablePngCrunchInReleaseBuilds=true/android.enablePngCrunchInReleaseBuilds=false/'
         android/gradle.properties
-      - sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=512m/'
-        android/gradle.properties
       - echo -e '\norg.gradle.caching=true' >> android/gradle.properties
       - sed -i -e '/signingConfig /d' android/app/build.gradle
       - sed -i 's/versionCode .*/versionCode $$VERCODE$$/' android/app/build.gradle
@@ -76,6 +74,8 @@ Builds:
     binary: 
       https://github.com/flyboy-byte/disc-tracker/releases/download/v%v/disc-tracker-v%v-arm64-v8a.apk
     prebuild:
+      - sed -i -e 's/Xmx4g -XX:MaxMetaspaceSize=1g/Xmx8g -XX:MaxMetaspaceSize=2g/'
+        ../gradle.properties
       - cd ../..
       - sed -i -e '1a "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},'
         package.json
@@ -89,8 +89,6 @@ Builds:
       - npx expo prebuild -p android --clean
       - sed -i 
         's/android.enablePngCrunchInReleaseBuilds=true/android.enablePngCrunchInReleaseBuilds=false/'
-        android/gradle.properties
-      - sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=512m/'
         android/gradle.properties
       - echo -e '\norg.gradle.caching=true' >> android/gradle.properties
       - sed -i -e '/signingConfig /d' android/app/build.gradle
