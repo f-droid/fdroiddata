@@ -1,0 +1,49 @@
+Categories:
+  - Translation & Dictionary
+License: GPL-3.0-or-later
+AuthorName: wuweiwudict
+WebSite: https://legbehindneck.com/wudict/
+SourceCode: https://github.com/wuweidict/wudict
+IssueTracker: https://github.com/wuweidict/wudict/issues
+Changelog: https://github.com/wuweidict/wudict/blob/HEAD/changelog.txt
+
+AutoName: wuDict
+
+RepoType: git
+Repo: https://github.com/wuweidict/wudict.git
+Binaries: 
+  https://github.com/wuweidict/wudict/releases/download/v%v/wudict-android-arm64-foss-%v.apk
+
+Builds:
+  - versionName: 3.7.12
+    versionCode: 3071290
+    commit: 8981b098a7cdbd7193208d64f2fc116d9b59e21a
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y -t trixie-backports make golang-go
+    gradle:
+      - foss
+    srclibs:
+      - go@go1.27.4
+    prebuild: git -C $$go$$ checkout -f "$(sed -n 's/^toolchain //p' ../../go.mod)"
+    scandelete:
+      - internal/format/zim/glass/testdata
+    build:
+      - export GOTOOLCHAIN=local
+      - export GOROOT_BOOTSTRAP=$(cd / && go env GOROOT)
+      - test -x "$GOROOT_BOOTSTRAP/bin/go"
+      - pushd $$go$$/src
+      - ./make.bash
+      - popd
+      - export PATH=$$go$$/bin:$PATH
+      - cd ../..
+      - make android-go VERSION=v$$VERSION$$ ANDROID_NDK=$$NDK$$ GO_PIN=1
+    ndk: 30.0.16248370
+
+AllowedAPKSigningKeys: 0a2937abbaf35b8a34db719887746ccd22b11e02a05fda4271c4f32c3de1b9e1
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 3.7.12
+CurrentVersionCode: 3071290
