@@ -1,0 +1,42 @@
+Categories:
+  - Digital Wellbeing
+  - Timer
+License: Apache-2.0
+AuthorName: bl4ckswordsman
+SourceCode: https://github.com/JoestarLabs/nightjar
+IssueTracker: https://github.com/JoestarLabs/nightjar/issues
+Changelog: https://github.com/JoestarLabs/nightjar/blob/master/app/CHANGELOG.md
+
+AutoName: Nightjar
+
+RepoType: git
+Repo: https://github.com/JoestarLabs/nightjar.git
+Binaries: 
+  https://github.com/JoestarLabs/nightjar/releases/download/nightjar-v%v/nightjar-%v.apk
+
+Builds:
+  - versionName: 0.0.9
+    versionCode: 9
+    commit: adc602fe851ca5725a70e60d694e50041cd2f955
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-alternatives --auto java
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    rm:
+      - gradle/gradle-daemon-jvm.properties
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
+AllowedAPKSigningKeys: fbf9a161440b57202959bb46509bda9e97e96ed56d25032d016b8ea4129f80a0
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^nightjar-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 0.0.9
+CurrentVersionCode: 9
