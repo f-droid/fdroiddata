@@ -1,0 +1,111 @@
+AntiFeatures:
+  TetheredNet:
+    en-US: Relies on the server at Wikimedia Toolforge (como.toolforge.org); the app
+      cannot run without it.
+    de-DE: Benötigt den Server bei Wikimedia Toolfroge (como.toolforge.org); ohne
+      ihn kann die App nicht funktionieren.
+Categories:
+  - Educational Game
+  - Science & Education
+License: GPL-3.0-or-later
+AuthorName: Kristbaum
+WebSite: https://meta.wikimedia.org/wiki/Como
+SourceCode: https://gitlab.wikimedia.org/kristbaum/como
+IssueTracker: https://meta.wikimedia.org/wiki/Talk:Como
+
+AutoName: Como
+
+RepoType: git
+Repo: https://gitlab.wikimedia.org/kristbaum/como.git
+
+Builds:
+  - versionName: 3.0.1
+    versionCode: 661
+    commit: ff97bcb099f255b998d209367fe9b15ab20dcbd5
+    subdir: app
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - api
+      - core
+      - docs
+      - app/build
+      - app/ios
+      - app/web
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - app/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+
+  - versionName: 3.0.1
+    versionCode: 662
+    commit: ff97bcb099f255b998d209367fe9b15ab20dcbd5
+    subdir: app
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - api
+      - core
+      - docs
+      - app/build
+      - app/ios
+      - app/web
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - app/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm64
+
+  - versionName: 3.0.1
+    versionCode: 663
+    commit: ff97bcb099f255b998d209367fe9b15ab20dcbd5
+    subdir: app
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - api
+      - core
+      - docs
+      - app/build
+      - app/ios
+      - app/web
+    prebuild:
+      - flutterVersion=$(cat .flutter-version)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - app/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-x64
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+UpdateCheckData: app/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 3.0.1
+CurrentVersionCode: 663
