@@ -138,7 +138,36 @@ Builds:
     gradleprops:
       - fdroid
 
+  - versionName: '7.3'
+    versionCode: 44
+    commit: b2b0b8c28deb933683251525e88a42e46090d323
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+    gradle:
+      - yes
+    rm:
+      - ios
+    prebuild:
+      - sed -i -e '/signingConfigs.fdroidRelease/d' build.gradle
+      - sed -i -e '/java.home/d' ../gradle.properties
+      - sed -i -e '/JavaLanguageVersion\|JavaVersion/s/17/21/' ../build.gradle
+      - pushd ../..
+      - npm install --build-from-source
+      - mkdir -p app/images/backgrounds
+      - cp -r public/images/backgrounds/* app/images/backgrounds/
+      - mkdir -p android/app/capacitor-cordova-android-plugins
+      - echo "// Empty cordova variables" > android/app/capacitor-cordova-android-plugins/cordova.variables.gradle
+      - bash mobile-build.sh
+      - popd
+    scandelete:
+      - node_modules
+    build: gradle assembleRelease || true
+    gradleprops:
+      - fdroid
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '7.2'
-CurrentVersionCode: 43
+CurrentVersion: '7.3'
+CurrentVersionCode: 44
