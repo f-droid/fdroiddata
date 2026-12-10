@@ -1,0 +1,61 @@
+Categories:
+  - Draw
+License: MIT
+AuthorName: Alyx Labs
+AuthorEmail: contact@papercraft.ink
+WebSite: https://papercraft.ink
+SourceCode: https://github.com/Alyx-Labs/papercraft
+IssueTracker: https://github.com/Alyx-Labs/papercraft/issues
+Changelog: https://github.com/Alyx-Labs/papercraft/releases
+
+AutoName: PaperCraft
+
+RepoType: git
+Repo: https://github.com/Alyx-Labs/papercraft.git
+Binaries: 
+  https://github.com/Alyx-Labs/papercraft/releases/download/v%v/papercraft-%v-android-arm64-v8a.apk
+
+Builds:
+  - versionName: 0.10.0
+    versionCode: 100099
+    commit: 772e5db2f0adfa2af122518008d70a124ceb26ed
+    subdir: apps/papercraft-android/android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential rustup
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-release-unsigned.apk
+    prebuild:
+      - export RUSTUP_HOME="$HOME/.rustup"
+      - export CARGO_HOME="$HOME/.cargo-fdroid"
+      - rustup toolchain install 1.100.1 --profile minimal
+      - rustup default 1.100.1
+      - export PATH="$CARGO_HOME/bin:$PATH"
+      - rustup target add aarch64-linux-android
+      - cargo install --locked cargo-ndk --version 4.1.2
+      - cargo fetch --locked --manifest-path "$PWD/../../../../Cargo.toml"
+    build:
+      - export RUSTUP_HOME="$HOME/.rustup"
+      - export CARGO_HOME="$HOME/.cargo-fdroid"
+      - export PATH="$CARGO_HOME/bin:$PATH"
+      - export ANDROID_NDK_HOME="$$NDK$$"
+      - export RUSTFLAGS="--remap-path-prefix=$(cd ../../../.. && pwd)=/build/papercraft
+        --remap-path-prefix=$CARGO_HOME=/cargo"
+      - cargo ndk -P 26 -t arm64-v8a -o src/main/jniLibs build --release --offline
+        --locked --package papercraft-android
+    ndk: 27.2.12479018
+
+AllowedAPKSigningKeys: 2c9efb07b26179fb14a6e94a25bac8238a05d2e5f49b5482f5e3ee239989bfdd
+
+MaintainerNotes: |
+  Source code is open-source under MIT OR Apache-2.0. Only visual brand assets and
+  PaperCraft/Alyx Labs marks are governed separately by LICENSE-brand.txt, which
+  explicitly permits unmodified official PaperCraft builds to retain the branding.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: 
+  apps/papercraft-android/android/version.properties|VERSION_CODE=(\d+)|.|VERSION_NAME=(.+)
+CurrentVersion: 0.10.0
+CurrentVersionCode: 100099
