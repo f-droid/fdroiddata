@@ -1968,11 +1968,36 @@ Builds:
       - core/remoteconfig/firebase
       - features/support/play
 
+  - versionName: 26.12.5
+    versionCode: 5449966
+    commit: 4cb27ffe72c7c2142f3d2a2ff272c1a548daccd7
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless
+      - update-alternatives --auto java
+    gradle:
+      - foss
+    prebuild:
+      - sed -i -e '/foojay/d' ../{.,plugins}/settings.gradle.kts
+      - sed -i -e '/withPlugin/,/^      }/d' -e '/crashlytics/d' -e '/googleServices/d'
+        -e '/firebase/d' -e '/playPublish/d' -e '/play {/,/^}/d' -e '/= createSigningConfig/d'
+        build.gradle.kts
+      - sed -i -e '/review/d' ../features/review/play/build.gradle.kts
+      - sed -i -e '/crashlytics/d' ../core/logging/crashlytics/build.gradle.kts
+      - echo -e '\nvoice.versionName=$$VERSION$$\nvoice.versionCode=$$VERCODE$$' >>
+        ../gradle.properties
+      - echo -e "\norg.gradle.jvmargs=-XX:MaxHeapSize=2g" >> ../gradle.properties
+    scandelete:
+      - core/analytics/firebase
+      - core/remoteconfig/firebase
+      - features/support/play
+
 MaintainerNotes: Scanignore the plugin built in the useless but can't disabled gradle
   clean so we don't need to fight against fdroidserver.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^[\d.]+-\d+$
 UpdateCheckData: '|-(\d+)||(.*)-'
-CurrentVersion: 26.12.4
-CurrentVersionCode: 5448011
+CurrentVersion: 26.12.5
+CurrentVersionCode: 5449966
