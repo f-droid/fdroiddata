@@ -51,10 +51,33 @@ Builds:
       - web
     ndk: 30.0.16248370
 
+  - versionName: 1.6.1
+    versionCode: 161
+    commit: 874d6dc057c8843b95d90ed0ebd3b5c0e6edc5cc
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y make
+    gradle:
+      - foss
+      - arm64
+    prebuild:
+      - sed -i -e '/mirrors.cloud.tencent.com/d' -e '/maven.aliyun.com/d' -e '/foojay/d'
+        -e '/artifact.bytedance.com/,/^        }$/d' ../settings.gradle.kts ../build.gradle.kts
+        ../build-logic/settings.gradle.kts
+      - sed -i -e 's/-Xmx16g/-Xmx8g/' -e 's/-Xmx4g/-Xmx2g/' ../gradle.properties
+      - echo 'org.gradle.workers.max=2' >> ../gradle.properties
+      - echo 'subprojects { tasks.configureEach { if (name.contains("intVital")) enabled
+        = false } }' >> ../build.gradle.kts
+    scandelete:
+      - core/weather/libs
+      - web
+    ndk: 30.0.16248370
+
 AllowedAPKSigningKeys: d9fae06e908409d79e18b661e50fbf675727dd1c3c384a7867ed81aae824c5ff
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^[0-9.]*$
 UpdateCheckData: gradle/libs.versions.toml|versionCode = "(\d+)"|.|versionName = "([\d.]+)"
-CurrentVersion: 1.5.9
-CurrentVersionCode: 159
+CurrentVersion: 1.6.1
+CurrentVersionCode: 161
