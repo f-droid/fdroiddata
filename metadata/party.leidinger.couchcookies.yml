@@ -68,8 +68,64 @@ Builds:
         couch-and-cookies.apk
     ndk: 29.0.14206865
 
+  - versionName: 2.0.1
+    versionCode: 20001
+    commit: c35ea4f1bc3d558f264028d5a908d721a017dce4
+    sudo:
+      - apt-get update
+      - apt-get install -y clang pkg-config scons
+    output: couch-and-cookies.apk
+    srclibs:
+      - Godot@a3378686f7196db78d7b3cc7947f72a13bc4864c
+    prebuild: sed -i -e 's/^package\/signed=true/package\/signed=false/' export_presets.cfg
+    build:
+      - export HOME=$(mktemp -d)
+      - export ANDROID_HOME=$$SDK$$
+      - export ANDROID_SDK_ROOT=$$SDK$$
+      - export ANDROID_NDK_ROOT=$$NDK$$
+      - export GODOT_MODULES="module_bmp_enabled=no module_bullet_enabled=no module_camera_enabled=no
+        module_csg_enabled=no module_cvtt_enabled=no module_dds_enabled=no module_denoise_enabled=no
+        module_enet_enabled=no module_fbx_enabled=no module_gltf_enabled=no module_gridmap_enabled=no
+        module_hdr_enabled=no module_jpg_enabled=no module_lightmapper_cpu_enabled=no
+        module_minimp3_enabled=no module_mobile_vr_enabled=no module_ogg_enabled=no
+        module_opensimplex_enabled=no module_opus_enabled=no module_pvr_enabled=no
+        module_raycast_enabled=no module_stb_vorbis_enabled=no module_tga_enabled=no
+        module_theora_enabled=no module_tinyexr_enabled=no module_upnp_enabled=no
+        module_vhacd_enabled=no module_visual_script_enabled=no module_vorbis_enabled=no
+        module_webm_enabled=no module_webrtc_enabled=no module_webxr_enabled=no module_xatlas_unwrap_enabled=no"
+      - pushd $$Godot$$
+      - scons -j `nproc` platform=server tools=yes target=release_debug use_llvm=yes
+        $GODOT_MODULES
+      - scons -j `nproc` platform=android target=release android_arch=armv7 $GODOT_MODULES
+      - scons -j `nproc` platform=android target=release android_arch=arm64v8 $GODOT_MODULES
+      - pushd platform/android/java
+      - sed -i -e 's/JavaVersion.current() != versions.javaVersion/JavaVersion.current()
+        < versions.javaVersion/' app/build.gradle
+      - gradle generateGodotTemplates
+      - popd
+      - popd
+      - mkdir -p $HOME/.local/share/godot/templates/3.6.3.stable
+      - echo 3.6.3.stable > $HOME/.local/share/godot/templates/3.6.3.stable/version.txt
+      - cp $$Godot$$/bin/android_release.apk $HOME/.local/share/godot/templates/3.6.3.stable/
+      - keytool -genkey -v -keystore $HOME/debug.keystore -storepass android -alias
+        androiddebugkey -keypass android -keyalg RSA -validity 10000 -dname "CN=Android
+        Debug,O=Android,C=US"
+      - export JDK=$(dirname $(dirname $(readlink -f $(command -v java))))
+      - export SETTINGS=$HOME/.config/godot/editor_settings-3.tres
+      - mkdir -p $HOME/.config/godot
+      - echo '[gd_resource type="EditorSettings" format=2]' > $SETTINGS
+      - echo '[resource]' >> $SETTINGS
+      - echo "export/android/android_sdk_path = \"$$SDK$$\"" >> $SETTINGS
+      - echo "export/android/java_sdk_path = \"$JDK\"" >> $SETTINGS
+      - echo "export/android/debug_keystore = \"$HOME/debug.keystore\"" >> $SETTINGS
+      - echo 'export/android/debug_keystore_user = "androiddebugkey"' >> $SETTINGS
+      - echo 'export/android/debug_keystore_pass = "android"' >> $SETTINGS
+      - $$Godot$$/bin/godot_server.x11.opt.tools.64.llvm --path . --export "Android"
+        couch-and-cookies.apk
+    ndk: 29.0.14206865
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: export_presets.cfg|version/code=(\d+)|.|version/name="([\d.]+)"
-CurrentVersion: 2.0.0
-CurrentVersionCode: 20000
+CurrentVersion: 2.0.1
+CurrentVersionCode: 20001
