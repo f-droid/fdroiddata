@@ -97,34 +97,6 @@ Builds:
       - bunx tauri android build --apk --ci -- --locked
     ndk: 29.0.14206865
 
-  - versionName: 10.4.0
-    versionCode: 10004000
-    commit: 942f0bd010b5833536e16629f9243c2f45c8cc2b
-    subdir: src-tauri/gen/android
-    sudo:
-      - apt-get update
-      - apt-get install -y build-essential curl unzip rustup
-      - curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip
-      - echo "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb  /tmp/bun.zip"
-        | sha256sum -c -
-      - unzip -qo /tmp/bun.zip -d /opt
-      - ln -sf /opt/bun-linux-x64/bun /usr/local/bin/bun
-      - ln -sf /opt/bun-linux-x64/bun /usr/local/bin/bunx
-    output: app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
-    build:
-      - rustup set profile minimal
-      - rustup default 1.100.1
-      - rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android
-        x86_64-linux-android
-      - export RUSTFLAGS="--remap-path-prefix=$HOME=/build"
-      - export NDK_HOME=$$NDK$$
-      - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > gradlew
-      - chmod +x gradlew
-      - cd ../../..
-      - bun install --frozen-lockfile
-      - bunx tauri android build --apk --ci -- --locked
-    ndk: 29.0.14206865
-
   - versionName: 10.5.0
     versionCode: 10005000
     commit: db6d504eba8c6ddc637e2cc1de82a8c7b3f8ce71
