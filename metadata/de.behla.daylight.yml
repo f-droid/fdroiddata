@@ -102,10 +102,51 @@ Builds:
       - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
         --replace unaligned.apk $$OUT$$
 
+  - versionName: 1.5.1
+    versionCode: 62
+    commit: 42f80a506f0463e951233bfc1ccb890915c4452c
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+      - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
+      - echo "deb https://security.debian.org/debian-security bookworm-security main"
+        >> /etc/apt/sources.list.d/bookworm.list
+      - apt-get update
+      - apt-get install -y -t bookworm openjdk-17-jdk-headless
+    init:
+      - export CI=1 EXPO_NO_TELEMETRY=1
+      - npm ci --no-audit --no-fund
+    output: android/app/build/outputs/apk/release/app-release-unsigned.apk
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    prebuild:
+      - npx expo prebuild --platform android --clean --no-install
+      - sed -i -e '/signingConfig /d' android/app/build.gradle
+      - printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
+    scanignore:
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/react-native-svg/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native-keyboard-controller/android/build.gradle
+    scandelete:
+      - node_modules
+    build:
+      - cd android
+      - gradle :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+    ndk: r27b
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
 AllowedAPKSigningKeys: 9d5eff541970f609857fb6f8431ce86274b46efb2e1b56a59b63cc87041fc98a
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^store-v\d+\.\d+\.\d+$
 UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([^"]+)"
-CurrentVersion: 1.5.0
-CurrentVersionCode: 61
+CurrentVersion: 1.5.1
+CurrentVersionCode: 62
