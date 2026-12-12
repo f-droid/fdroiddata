@@ -1,0 +1,56 @@
+Categories:
+  - Emulator
+License: Apache-2.0
+AuthorName: Dzmitry Dubrova
+AuthorEmail: dimaxdqwerty@gmail.com
+WebSite: https://armbat.arcueid.space
+SourceCode: https://github.com/dima-xd/armbat
+IssueTracker: https://github.com/dima-xd/armbat/issues
+Changelog: https://github.com/dima-xd/armbat/releases
+
+AutoName: Armbat
+
+RepoType: git
+Repo: https://github.com/dima-xd/armbat.git
+Binaries: https://github.com/dima-xd/armbat/releases/download/fdroid-repro/a-%v.apk
+
+Builds:
+  - versionName: 0.2.1
+    versionCode: 8
+    commit: 569da390bff9e85d61e605e4a757ff0698a3e8b0
+    timeout: 14400
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y e2fsprogs
+    gradle:
+      - yes
+    prebuild: sdkmanager 'cmake;3.31.6'
+    build: bash ../runtime/sysroot/tools/fetch-sysroot.sh
+    ndk: 29.0.13113456
+    gradleprops:
+      - armbatFdroid=true
+
+AllowedAPKSigningKeys: 2d82519819cdbfdd41892f97a8c1b9e3e4e98aef1e2ac956833ae2ee923aaf13
+
+MaintainerNotes: |-
+  The guest sysroot is not checked in. prebuild runs
+  runtime/sysroot/tools/fetch-sysroot.sh, which installs the official Android
+  7.0 armeabi-v7a SDK system image, checks revision 7, extracts the bionic
+  libraries (linker, libc, libm, libdl, libc++, libcutils, libstdc++, libz)
+  with debugfs, and verifies them against runtime/sysroot/CHECKSUMS.txt.
+  A different image makes the build fail instead of silently changing the ABI.
+  The F-Droid build passes -ParmbatFdroid=true: F-Droid signs and updates the
+  app itself, so the in-app GitHub updater is compiled out and the
+  REQUEST_INSTALL_PACKAGES permission is removed by a manifest overlay.
+  The native build (Dynarmic JIT) is CPU-heavy; the timeout is raised to 4 hours.
+  The buildserver image does not ship CMake 3.31.6, so prebuild installs it with
+  sdkmanager.
+  GuestDex matches Play services class names in guest bytecode; the descriptors
+  are assembled at runtime so the APK contains no Play services library.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.2.1
+CurrentVersionCode: 8
