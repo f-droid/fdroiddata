@@ -6,7 +6,7 @@ Categories:
   - Internet
   - Multimedia
 License: AGPL-3.0-or-later
-AuthorName: Kyu
+AuthorName: Kyusetzu
 WebSite: https://suzora.github.io/Karasu/
 SourceCode: https://github.com/Suzora/Karasu
 IssueTracker: https://github.com/Suzora/Karasu/issues
@@ -42,11 +42,37 @@ Builds:
       - npx tauri android build --apk --target aarch64 --split-per-abi
     ndk: r27b
 
+  - versionName: 1.85.0.995
+    versionCode: 1000995
+    commit: c5a669dbea901930056e9facf606c7b5eb8e6795
+    subdir: src-tauri/gen/android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends build-essential pkg-config nodejs
+        npm rustup
+    output: build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk
+    prebuild:
+      - sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;35.0.0'
+        'build-tools;36.0.0'
+      - sed -i -e '/REQUEST_INSTALL_PACKAGES/d' src/main/AndroidManifest.xml
+      - rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
+      - cd ../../../..
+      - npm ci
+    scandelete:
+      - node_modules
+    build:
+      - export KARASU_NO_SELF_UPDATE=1 KARASU_UNSIGNED=1
+      - ln -s "$(command -v gradle)" ../gradlew
+      - cd ../../../..
+      - export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=$HOME/.cargo=/cargo"
+      - npx tauri android build --apk --target aarch64 --split-per-abi
+    ndk: r27b
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
 VercodeOperation:
   - '%c + 1000000'
 UpdateCheckData: 
   src-tauri/src/commands/update.rs|COMMIT_NUMBER:\s*u32\s*=\s*(\d+);|.|FULL_VERSION:\s*&str\s*=\s*"([^"]+)";
-CurrentVersion: 1.68.0.926
-CurrentVersionCode: 1000926
+CurrentVersion: 1.85.0.995
+CurrentVersionCode: 1000995
