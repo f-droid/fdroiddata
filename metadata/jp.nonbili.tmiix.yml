@@ -1,0 +1,58 @@
+Categories:
+  - Remote Access
+License: AGPL-3.0-only
+AuthorName: Nonbili Inc.
+AuthorWebSite: https://github.com/nonbili
+SourceCode: https://github.com/nonbili/tmiix
+IssueTracker: https://github.com/nonbili/tmiix/issues
+Changelog: https://github.com/nonbili/tmiix/releases
+Donate: https://github.com/sponsors/nonbili
+Liberapay: rnons
+
+AutoName: Tmiix
+
+RepoType: git
+Repo: https://github.com/nonbili/tmiix
+Binaries: 
+  https://github.com/nonbili/tmiix/releases/download/android%2Fv%v/tmiix-android-%v.apk
+
+Builds:
+  - versionName: 0.1.8
+    versionCode: 6
+    commit: dbc0c5e78b49cf3c68c5b93e9ab335be921187a7
+    subdir: build/android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends gcc libc-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+        pkg-config
+      - apt-get install -y -t trixie-backports golang-go
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky npm
+      - npm -g install --allow-scripts=bun bun@1.4.5
+    gradle:
+      - yes
+    srclibs:
+      - go@go1.27.5
+    prebuild: sed -i '/signingConfig =/d' build.gradle
+    build:
+      - pushd $$go$$/src
+      - ./make.bash
+      - popd
+      - export PATH="$$go$$/bin:$PATH"
+      - export PATH="$(go env GOPATH)/bin:$PATH"
+      - export ANDROID_NDK_HOME=$$NDK$$
+      - go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - cd ../../..
+      - wails3 task android:build PRODUCTION=true ARCH=arm64
+      - wails3 task android:compile:go:shared PRODUCTION=true ARCH=amd64
+    ndk: 29.0.14206865
+
+AllowedAPKSigningKeys: d377b8ae9a31768658107674ebdbf6bf2d5859277a0a952ab44de0837613d204
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^android/v[0-9.]+$
+UpdateCheckData: 
+  build/android/app/build.gradle|appVersionCode\s*=\s*(\d+)|build/config.yml|version:\s*"([^"]+)"
+CurrentVersion: 0.1.8
+CurrentVersionCode: 6
