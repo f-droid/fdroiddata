@@ -124,10 +124,35 @@ Builds:
         break; sha256sum apk/assets/dexopt/baseline.prof; rm -fr apk; taskset -c 0-5
         gradle clean assembleRelease; done
 
+  - versionName: 4.1.0
+    versionCode: 227
+    commit: 80aae9763c75575a3e598695ac54d157e016dd86
+    subdir: androidApp
+    gradle:
+      - yes
+    output: build/outputs/apk/release/*.apk
+    binary: https://github.com/samolego/Canta/releases/download/v%v/androidApp-release.apk
+    rm:
+      - docs
+    prebuild:
+      - sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+      - sed -i -e '/foojay/d' ../settings.gradle.kts
+    scanignore:
+      - settings.gradle.kts
+    postbuild:
+      - curl -Lo upstream.apk 
+        https://github.com/samolego/Canta/releases/download/v$$VERSION$$/androidApp-release.apk
+      - unzip -q upstream.apk -d apk
+      - export hash=$(sha256sum apk/assets/dexopt/baseline.prof)
+      - rm -rf apk upstream.apk
+      - for i in {1..10}; do unzip -q $$OUT$$ -d apk; sha256sum -c - <<< $hash &&
+        break; sha256sum apk/assets/dexopt/baseline.prof; rm -fr apk; taskset -c 0-5
+        gradle clean assembleRelease; done
+
 AllowedAPKSigningKeys: 0a2640317c43272188c3e13194c15460691f12c39ea19bba727dd67fb56289d4
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-UpdateCheckData: app/gradle.properties|version_code=(\d+)|.|version_name=(.+)
-CurrentVersion: 3.2.2
-CurrentVersionCode: 225
+UpdateCheckData: gradle.properties|version_code=(\d+)|.|version_name=(.+)
+CurrentVersion: 4.1.0
+CurrentVersionCode: 227
