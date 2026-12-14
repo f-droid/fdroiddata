@@ -185,9 +185,33 @@ Builds:
       - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --replace unaligned.apk
         $$OUT$$
 
+  - versionName: 2.3.7
+    versionCode: 40
+    commit: 178a1e6f6ece273115a0c95e6676391716a69a80
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y make cmake g++ unzip
+    gradle:
+      - fdroid
+    srclibs:
+      - sherpa_onnx@38016c6e0622e90bf417c35e8b47e0eb805af417
+      - reproducible-apk-tools@v0.3.0
+    prebuild: git -C ../thirdparty/llama.cpp config core.abbrev 7
+    build:
+      - ANDROID_NDK_HOME=$$SDK$$/ndk/28.2.13676358 SHERPA_ONNX_SRC=$$sherpa_onnx$$
+        bash ../.github/build-sherpa-aar.sh
+      - ANDROID_NDK_HOME=$$SDK$$/ndk/28.2.13676358 bash ../build-proot.sh
+    ndk: r28c
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --replace unaligned.apk
+        $$OUT$$
+
 AllowedAPKSigningKeys: 5de26f263163c220c06c23d6a82fc034d55591ec4d3ff0bad8b9dc9b7be1aa29
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.2.0
-CurrentVersionCode: 32
+CurrentVersion: 2.3.7
+CurrentVersionCode: 40
