@@ -1,0 +1,49 @@
+Categories:
+  - Calculator
+  - Camera
+License: GPL-3.0-only
+AuthorName: norayr
+SourceCode: https://github.com/norayr/photolightmeter/tree/android-fpc
+IssueTracker: https://github.com/norayr/photolightmeter/issues
+
+RepoType: git
+Repo: https://github.com/norayr/photolightmeter.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: a6a2797b95910149aebd5ab495e9b42d8698a478
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends fp-compiler fp-utils fp-units-base
+        fp-units-fcl fp-units-gfx fp-units-misc fp-units-net fp-units-math fp-units-multimedia
+        binutils-arm-linux-gnueabi binutils-aarch64-linux-gnu gcc libc6-dev make patch
+        libfreetype6 libpng16-16t64
+    output: castle-engine-output/photolightmeter-unsigned.apk
+    srclibs:
+      - fpc@0d122c49534b480be9284c21bd60b53d99904346
+    rm:
+      - vendor/castle-engine/examples
+      - vendor/castle-engine/tests
+      - vendor/castle-engine/packages
+      - vendor/castle-engine/doc
+      - vendor/castle-engine/src/vampyre_imaginglib/src/Extras
+      - vendor/castle-engine/src/vampyre_imaginglib/src/Extensions/J2KObjects
+      - vendor/castle-engine/src/vampyre_imaginglib/src/Extensions/LibTiff/Compiled
+      - vendor/castle-engine/tools/build-tool/data/android/services
+      - vendor/castle-engine/tools/build-tool/data/android/integrated/gradle/wrapper/gradle-wrapper.jar
+      - vendor/castle-engine/tools/build-tool/data/external_libraries
+      - vendor/castle-engine/tools/build-tool/data/ios
+    prebuild: find vendor/castle-engine/tools -mindepth 1 -maxdepth 1 ! -name build-tool
+      ! -name texture-font-to-pascal ! -name common-code -exec rm -rf {} +
+    build:
+      - ./build-scripts/cross.sh $$fpc$$
+      - ./build-scripts/android.sh $$NDK$$
+    ndk: r27d
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags android-[0-9.]+
+UpdateCheckData: CastleEngineManifest.xml|<version .*code="(\d+)"|.|<version value="([^"]+)"
+CurrentVersion: '1.0'
+CurrentVersionCode: 1
