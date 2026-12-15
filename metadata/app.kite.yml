@@ -43,10 +43,38 @@ Builds:
         -PandroidVersionName=$$VERSION$$ --no-daemon
     ndk: 28.2.13676358
 
+  - versionName: 1.0.118
+    versionCode: 118
+    commit: 230e173fb59da9b9610b953f82f3a5b61a815c38
+    timeout: 7200
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless clang cmake libclang-dev libssl-dev
+        ninja-build pkg-config protobuf-compiler rustup
+      - update-alternatives --auto java
+    output: androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+    prebuild:
+      - sed -i '/maven.spiritcroc.de/,+4d' settings.gradle.kts
+      - sed -i '/maven {$/N;/maven {\n$/d' settings.gradle.kts
+      - sed -i '/^plugins {$/,/^}$/d' settings.gradle.kts
+    build:
+      - export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
+      - export PATH="$JAVA_HOME/bin:$PATH"
+      - export CARGO_BUILD_JOBS=2
+      - export RUSTUP_HOME="$HOME/.rustup"
+      - export CARGO_HOME="$HOME/.cargo"
+      - rustup toolchain install 1.99.1 --profile minimal --target aarch64-linux-android
+      - rustup default 1.99.1
+      - cargo install cargo-ndk@4.1.2 --locked
+      - gradle :androidApp:assembleRelease -PfdroidBuild=true -PandroidAbi=arm64-v8a
+        -PandroidVersionName=$$VERSION$$ --no-daemon
+    ndk: 28.2.13676358
+
 AllowedAPKSigningKeys: 011ee1a6e4e5ecd675f67fbf3d78ad82614a7a7a3f24ed71cc9c417154a0f0fd
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags 1\.0\.[0-9]+$
 UpdateCheckData: '|1\.0\.(\d+)||((?:1\.0\.)\d+)'
-CurrentVersion: 1.0.117
-CurrentVersionCode: 117
+CurrentVersion: 1.0.118
+CurrentVersionCode: 118
