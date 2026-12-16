@@ -1873,8 +1873,42 @@ Builds:
       - ACODE_PLATFORM=android ACODE_FDROID=true ./node_modules/.bin/rspack --mode
         production
 
+  - versionName: 1.13.9
+    versionCode: 1030
+    commit: d0635101f4572fab6343766c3181a90d36104c09
+    subdir: platforms/android/app
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky npm
+    gradle:
+      - paid
+      - fdroid
+    rm:
+      - platforms/android/app/src/store/jniLibs
+      - src/plugins/proot
+    prebuild:
+      - sed -i -e '/core.google.shortcuts/d' -e '/play.services.ads/d' -e '/user.messaging.platform/d'
+        -e '/billing.client/d' -e 's/signingConfigs.getByName("release").storeFile
+        != null/false/' build.gradle.kts
+      - sed -i -e '/core-google-shortcuts/d' -e '/play-services-ads/d' -e '/user-messaging-platform/d'
+        -e '/billingclient/d' ../gradle/libs.versions.toml
+      - sed -i -e 's/9.8.0-rc-3/9.8.0/g' -e '/distributionSha256Sum/d' ../gradle/wrapper/gradle-wrapper.properties
+      - sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - cd ../../..
+      - node dev/storage_manager.mjs y
+      - NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false npm ci
+    scandelete:
+      - node_modules
+      - platforms/ios
+    build:
+      - cd ../../..
+      - node -e 'require("./dev/sync").sync()'
+      - ACODE_PLATFORM=android ACODE_FDROID=true ./node_modules/.bin/rspack --mode
+        production
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v?[\d.]+$
 UpdateCheckData: package.json|"versionCode":\s*(\d+)|.|"version":\s*"([\d.]+)"
-CurrentVersion: 1.13.8
-CurrentVersionCode: 1029
+CurrentVersion: 1.13.9
+CurrentVersionCode: 1030
