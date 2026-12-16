@@ -98,18 +98,46 @@ Builds:
     build: ./build.sh
     ndk: 30.0.16248370
 
+  - versionName: 4.2.0
+    versionCode: 2016220115
+    commit: 191f99684359e7d9cab5b9d34bc4e8ca39b3a042
+    timeout: 36000
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake make m4 pkg-config python-is-python3 python3-venv
+        python3-zstandard tcl gyp ninja-build bzip2 libffi-dev libsqlite3-dev binutils-dev
+        clang lld llvm libssl-dev libxml2-dev zlib1g-dev nodejs terser rustup
+      - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
+      - apt-get update
+      - apt-get install -y -t bookworm openjdk-17-jdk-headless
+      - update-java-alternatives -s java-1.17.0-openjdk-amd64
+    output: 
+      ../srclib/MozFennec/obj/gradle/build/mobile/android/fenix/app/outputs/apk/release/app-*-release-unsigned.apk
+    srclibs:
+      - MozFennec@FIREFOX-ANDROID_161_0_RELEASE
+      - MozAppServices@v161.0
+      - MozGlean@v71.0.0
+      - MozGleanAS@v71.0.0
+      - wasi-sdk@wasi-sdk-34
+      - llvm@ca7933e47d3a3451d81e72ac174dcb5aa28b59d1
+      - llvm_android@387fa4393dd149c6206bbd4528edd44649f74203
+      - toolchain-utils@9b4f94761eea83b6edd1b59f485cddff6bd01b38
+    prebuild: ./prebuild.sh $$VERSION$$ $$VERCODE$$
+    build: ./build.sh
+    ndk: 30.0.16248370
+
 MaintainerNotes: |-
   Built like Fennec F-Droid: the Repo is dejavubuild, a fork of relan's fennecbuild, and Firefox comes in as the
   MozFennec srclib at a FIREFOX-ANDROID tag. 2.3.4 and 3.0.0 use FIREFOX-ANDROID_159_0_BUILD1, the 159.0 release build, as
   Mozilla's FIREFOX-ANDROID_159_0_RELEASE tag is not out yet (159.0 ships 2026-10-27); later builds use the
   FIREFOX-ANDROID_*_RELEASE tags. prebuild.sh applies dejavu.patch
   (Dejavu's changes to that Firefox, generated from the Dejavu repository) and copies dejavu-overlay (Dejavu's
-  pictures) before fennecbuild's own patches, skipping those Dejavu already carries (m-c-liberate and the
+  pictures) before fennecbuild's own patches, skipping those Dejavu already carries (the
   marionette.hide option since 3.0.0). Application Services, Glean, WASI SDK and LLVM are built from source as in Fennec.
 
   Dejavu builds without Google's and Adjust's libraries by itself (stand-ins in src/foss), so dejavubuild drops
-  fennecbuild's gecko-liberate, a-c-liberate and fenix-liberate, and needs no microG. m-c-liberate still takes the
-  Google libraries out of the version catalog. UnifiedPush and Fennec's search engine overlay are not used, so there
+  fennecbuild's gecko-liberate, a-c-liberate and fenix-liberate, and needs no microG. Since Firefox 161 it drops
+  m-c-liberate too: Dejavu's own version catalog has had no Google libraries since 3.0.0. UnifiedPush and Fennec's search engine overlay are not used, so there
   is nothing to scanignore.
 
   Version codes are Dejavu's own (3.0.0 is 2016220003, 4.0.2 is 2016220112), as in its "Version <version>
@@ -117,7 +145,7 @@ MaintainerNotes: |-
 
   Auto-update: each Dejavu release is tagged v<version> in dejavubuild, and the tag carries dejavu-version.txt
   (versionName and versionCode, written by Dejavu's scripts/make-fdroid-patch.sh). The new build copies the last
-  one, so a release on a new Firefox needs its srclibs updated by hand in a merge request instead.
+  one, so a release on a new Firefox needs its srclibs updated in a merge request instead.
 
   MozAppServices, Glean versions:
   grep 'VERSION =' build/srclib/MozFennec/mobile/android/android-components/plugins/dependencies/src/main/java/ApplicationServices.kt
@@ -126,10 +154,8 @@ MaintainerNotes: |-
   GleanAS version:
   grep '^glean =' build/srclib/MozAppServices/gradle/libs.versions.toml
 
-  llvm, llvm_android, toolchain-utils: the libclang bindgen uses must match the NDK's clang (NDK r30 is clang-r574158c,
-  LLVM 21; LLVM_SVN in prebuild.sh). From the NDK:
-  grep 'Base revision:' {NDK}/toolchains/llvm/prebuilt/linux-x86_64/clang_source_info.md
-  llvm_android is the commit its patch links point to; toolchain-utils is its latest commit.
+  llvm, llvm_android, toolchain-utils, wasi-sdk, ndk and the packages sudo installs: since Firefox 161 fennecbuild
+  builds its own clang and WASI SDK, so these are the ones Fennec F-Droid's build on the same Firefox uses.
 
   NDK versions: ndk is Firefox's; build.sh installs the one Glean and Application Services ask for with sdkmanager:
   grep 'NDK_VERSION =' build/srclib/MozFennec/python/mozboot/mozboot/android.py
@@ -138,5 +164,5 @@ MaintainerNotes: |-
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
 UpdateCheckData: dejavu-version.txt|versionCode=(\d+)|dejavu-version.txt|versionName=(.+)
-CurrentVersion: 4.0.2
-CurrentVersionCode: 2016220112
+CurrentVersion: 4.2.0
+CurrentVersionCode: 2016220115
