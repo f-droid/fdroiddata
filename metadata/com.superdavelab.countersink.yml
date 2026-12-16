@@ -1,0 +1,128 @@
+Categories:
+  - Habit Tracker
+License: GPL-3.0-or-later
+AuthorName: SuperDaveLab
+WebSite: https://countersink.superdavelab.com/
+SourceCode: https://github.com/SuperDaveOrg/Countersink
+IssueTracker: https://github.com/SuperDaveOrg/Countersink/issues
+Changelog: https://github.com/SuperDaveOrg/Countersink/blob/HEAD/CHANGELOG.md
+
+AutoName: Countersink
+
+RepoType: git
+Repo: https://github.com/SuperDaveOrg/Countersink.git
+
+Builds:
+  - versionName: 0.3.0
+    versionCode: 3001
+    commit: f98097c219630a8aeb5e023f1502ac16f6c24cb4
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    binary: 
+      https://github.com/SuperDaveOrg/Countersink/releases/download/v%v/countersink-%v-armeabi-v7a.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ \"(.*)\"/\1/p" .github/workflows/ci.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export repo=/tmp/countersink-build
+      - cd ..
+      - mv com.superdavelab.countersink $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo com.superdavelab.countersink
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/tmp/countersink-build
+      - cd ..
+      - mv com.superdavelab.countersink $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform
+        android-arm
+      - popd
+      - mv $repo com.superdavelab.countersink
+
+  - versionName: 0.3.0
+    versionCode: 3002
+    commit: f98097c219630a8aeb5e023f1502ac16f6c24cb4
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    binary: 
+      https://github.com/SuperDaveOrg/Countersink/releases/download/v%v/countersink-%v-arm64-v8a.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ \"(.*)\"/\1/p" .github/workflows/ci.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export repo=/tmp/countersink-build
+      - cd ..
+      - mv com.superdavelab.countersink $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo com.superdavelab.countersink
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/tmp/countersink-build
+      - cd ..
+      - mv com.superdavelab.countersink $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform
+        android-arm64
+      - popd
+      - mv $repo com.superdavelab.countersink
+
+  - versionName: 0.3.0
+    versionCode: 3003
+    commit: f98097c219630a8aeb5e023f1502ac16f6c24cb4
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    binary: 
+      https://github.com/SuperDaveOrg/Countersink/releases/download/v%v/countersink-%v-x86_64.apk
+    srclibs:
+      - flutter@stable
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ \"(.*)\"/\1/p" .github/workflows/ci.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export repo=/tmp/countersink-build
+      - cd ..
+      - mv com.superdavelab.countersink $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - mv $repo com.superdavelab.countersink
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/tmp/countersink-build
+      - cd ..
+      - mv com.superdavelab.countersink $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform
+        android-x64
+      - popd
+      - mv $repo com.superdavelab.countersink
+
+AllowedAPKSigningKeys: 8c2f376d876fce16d0fdee280228f658636008d066ed23b8e7a78fb37110514d
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 0.3.0
+CurrentVersionCode: 3003
