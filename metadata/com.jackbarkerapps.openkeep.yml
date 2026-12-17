@@ -43,9 +43,33 @@ Builds:
     scandelete:
       - node_modules/.pnpm
 
+  - versionName: 6.5.0
+    versionCode: 76
+    commit: 9d1156040beecf10a7cfa037329e4ca3d88a1d7c
+    subdir: android
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+      - npm install -g corepack
+    gradle:
+      - fdroid
+    output: app/build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk
+    rm:
+      - android/gradle/gradle-daemon-jvm.properties
+    prebuild:
+      - sed -i -e '/foojay/d' settings.gradle
+      - cd ..
+      - export VITE_APP_FLAVOR=fdroid
+      - corepack pnpm install --frozen-lockfile
+      - corepack pnpm run build
+      - corepack pnpm exec cap sync android
+    scandelete:
+      - node_modules/.pnpm
+
 AllowedAPKSigningKeys: ec67602c9990e039b8c089ca17c141931678c252bed5bc7c53d4218f1eded730
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 6.3.0
-CurrentVersionCode: 62
+CurrentVersion: 6.5.0
+CurrentVersionCode: 76
