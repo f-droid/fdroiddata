@@ -985,9 +985,39 @@ Builds:
       - gradle assembleRelease publishReleasePublicationToMavenLocal
       - popd
 
+  - versionName: 2.2.2
+    versionCode: 20202900
+    commit: 182761af321860024f1cf6b0ee0dd3a34e6aaf2e
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y make file
+    gradle:
+      - free
+      - taz
+      - production
+    prebuild:
+      - sed -i -e '/fun shouldIgnoreDirty()/a return true' ../buildSrc/src/main/java/de/taz/android/VersionHelper.kt
+      - pushd ../thirdparty/mupdf-jni
+      - git apply ../../scripts/mupdf-mavenlocal.patch
+      - touch "settings.gradle"
+      - sed -i -e "s/'-j4'/'-j`nproc`'/" build.gradle
+      - popd
+    scandelete:
+      - thirdparty/mupdf-jni/libmupdf/resources/hyphen/hyph-all.zip
+      - thirdparty/mupdf-jni/libmupdf/resources/hyphen/hyph-std.zip
+      - thirdparty/mupdf-jni/libmupdf/thirdparty
+      - thirdparty/mupdf-jni/libmupdf/platform/wasm/package.json
+    build:
+      - pushd ../thirdparty/mupdf-jni
+      - make -C libmupdf generate
+      - gradle assembleRelease publishReleasePublicationToMavenLocal
+      - popd
+
 MaintainerNotes: Dynamic versionName and version code, so no autoupdates possible.
 
 AutoUpdateMode: None
 UpdateCheckMode: None
-CurrentVersion: 2.2.0
-CurrentVersionCode: 20200900
+CurrentVersion: 2.2.2
+CurrentVersionCode: 20202900
