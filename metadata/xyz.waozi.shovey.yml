@@ -12,21 +12,30 @@ AutoName: Shovey
 
 RepoType: git
 Repo: https://github.com/waozixyz/shovey.git
-Binaries: https://github.com/waozixyz/shovey/releases/download/v%v/shovey-v%v.apk
+Binaries: https://github.com/waozixyz/shovey/releases/download/v%v/shovey-%v-fdroid.apk
 
 Builds:
-  - versionName: 0.6.177
-    versionCode: 185
-    disable: https://monitor.f-droid.org/builds/log/xyz.waozi.shovey/185
-    commit: fe9dfc0cee3d09c126c9311741d3040618fb9886
+  - versionName: 0.6.180
+    versionCode: 188
+    commit: 4155a7b085c8c224f45c8682aa70172ca3082c68
     sudo:
       - apt-get update
-      - apt-get install -y build-essential cmake meson ninja-build pkg-config python3-pil
-        python3-numpy libssl-dev
+      - apt-get install -y --no-install-recommends build-essential cmake meson ninja-build
+        pkg-config python3-numpy libssl-dev xz-utils zip
+      - echo 'deb https://deb.debian.org/debian forky main' > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y --no-install-recommends -t forky npm
     output: build/fdroid/shovey.apk
-    rm:
-      - packaging/compiled/shovey-island.zx
-    build: make android-fdroid
+    prebuild: sdkmanager --sdk_root="$ANDROID_HOME" 'build-tools;36.0.0' 'platforms;android-36'
+      'cmake;3.22.1'
+    build:
+      - test "$(node -p 'process.versions.node.split(".")[0]')" = 24
+      - cache=$(mktemp -d /tmp/shovey.XXXXXXX)
+      - trap 'rm -rf "$cache"' EXIT
+      - export XDG_CACHE_HOME="$cache"
+      - export ZIRAN="$(python3 scripts/toolchain.py --install)"
+      - test -x "$ZIRAN"
+      - make android-fdroid
     ndk: 28.2.13676358
 
 AllowedAPKSigningKeys: 3f687dd9aa7edd8c81b9d3ade255f0b620be7b9fd62783e5f8d7e7f7df658820
@@ -34,5 +43,5 @@ AllowedAPKSigningKeys: 3f687dd9aa7edd8c81b9d3ade255f0b620be7b9fd62783e5f8d7e7f7d
 AutoUpdateMode: Version
 UpdateCheckMode: Tags v[0-9.]+
 UpdateCheckData: 'version.json|"version_code": ([0-9]+)|version.json|"version": "([0-9.]+)"'
-CurrentVersion: 0.6.177
-CurrentVersionCode: 185
+CurrentVersion: 0.6.180
+CurrentVersionCode: 188
