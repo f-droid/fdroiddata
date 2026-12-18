@@ -1,0 +1,124 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: 'Connects to Google services by default: component updates (update.googleapis.com,
+      clients2.google.com, edgedl.me.gvt1.com, right after the first start), the list
+      of languages Translate supports (translate.googleapis.com, at startup, also
+      with "Offer to translate" off), the autofill server (content-autofill.googleapis.com,
+      when filling in forms, also with autofill off), the new tab page suggestions
+      (www.gstatic.com, and icons from the sites in the built-in list), and Google
+      as the default search engine and new tab page (www.google.com, fonts.gstatic.com).'
+Categories:
+  - Browser
+  - Internet
+License: BSD-3-Clause
+AuthorName: The Chromium Authors
+WebSite: https://www.chromium.org/
+SourceCode: https://chromium.googlesource.com/chromium/src
+IssueTracker: https://github.com/AcideFluorhydrique/chromium-fdroid/issues
+Changelog: https://chromereleases.googleblog.com/
+
+Name: Chromium
+
+RepoType: git
+Repo: https://github.com/AcideFluorhydrique/chromium-fdroid.git
+
+Builds:
+  - versionName: 160.0.8195.60
+    versionCode: 819506004
+    commit: 6498b171c60cff5a8c8de318e889f26c6c6bb095
+    timeout: 86400
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential clang lld llvm cmake ninja-build pkg-config
+        xz-utils zstd file zlib1g-dev libzstd-dev libxml2-dev libssl-dev libncurses-dev
+        rustup golang-go binaryen npm gperf openjdk-25-jdk clang-format maven
+      - apt-get install -y libasound2-dev libatspi2.0-dev libbluetooth-dev libbrlapi-dev
+        libbz2-dev libcairo2-dev libcap-dev libcups2-dev libcurl4-gnutls-dev libdrm-dev
+        libelf-dev libevdev-dev libffi-dev libgbm-dev libglib2.0-dev libglu1-mesa-dev
+        libgtk-3-dev libkrb5-dev libnspr4-dev libnss3-dev libpam0g-dev libpci-dev
+        libpulse-dev libsctp-dev libspeechd-dev libsqlite3-dev libsystemd-dev libudev-dev
+        libva-dev libxkbcommon-dev libxshmfence-dev libxslt1-dev libxss-dev libxt-dev
+        libxtst-dev
+    output: fdroid-out/ChromePublic-unsigned.apk
+    srclibs:
+      - depot_tools@c5d6eef1cc00425dea5b149cefe7068455ee4f56
+    prebuild: DEPOT_TOOLS=$$depot_tools$$ ANDROID_NDK=$$NDK$$ fdroid/build.sh prebuild
+      $$VERSION$$ arm64
+    scanignore:
+      - src/base/android/java/src/org/chromium/base/BundleUtils.java
+      - src/base/android/java/src/org/chromium/base/WrappedClassLoader.java
+      - src/components/language/content/browser/ulp_language_code_locator/geolanguage-data_rank*.bin
+      - src/package.json
+      - src/third_party/rust/chromium_crates_io/vendor/jxl-v*/src/util/dither_32x32.bin
+      - src/components/web_distiller/core/data/distillable_page_model_new.bin
+      - src/components/web_distiller/core/data/long_page_model.bin
+    build: DEPOT_TOOLS=$$depot_tools$$ ANDROID_NDK=$$NDK$$ fdroid/build.sh build $$VERSION$$
+      arm64
+    ndk: 30.0.16248370
+
+MaintainerNotes: |-
+  Vanilla Chromium with only the changes F-Droid's inclusion policy needs
+  (fdroiddata#3911): androidx releases from Google Maven, microG in place of
+  Play services, signature-only stubs for the remaining Google libraries,
+  Play Core / ML Kit / Impress removed, a few small patches. Everything is
+  done by fdroid/build.sh in the Repo; its GitHub Actions run the same
+  script in debian:trixie with this recipe's sudo: commands.
+
+  prebuild (what the scanner sees): chromium/src at the version tag, then
+  gclient sync without
+  - the DEPS chrome_public_apk does not need (fdroid/skip-deps.txt), and
+  - the DEPS build provides itself (fdroid/replaced-deps.txt): Google's
+    sysroots, clang, Rust, libclang, GN, Ninja, Node, clang-format, the JDK,
+    the Android SDK, kotlinc, r8, turbine, aapt2, protoc, gperf and the
+    Java build tools (error_prone, nullaway, manifest_merger, signflinger,
+    ijar, dx, the system SDK stubs).
+  Both lists are cut out of src/DEPS (fdroid/skip_deps.py): custom_deps =
+  None only skips git dependencies, not CIPD/GCS ones. Then it deletes the
+  flagged files the build never reads (fdroid/prune_binaries.py with
+  reports/<version>/prune-list.txt), the files build replaces
+  (fdroid/replaced-files.txt), the Gradle files GN never reads, and the
+  .aar/.jar files of the androidx and android_deps CIPD packages (synced
+  for their BUILD.gn, licenses and .info files).
+
+  build: clang, Rust, GN, Ninja and Node built from source with Debian's
+  compilers; gperf, esbuild, tsc, rollup's wasm and Dawn's Go from source;
+  Debian's OpenJDK; the SDK platform and build tools from sdkmanager
+  (fdroid/sdk_install.py, also for platforms sdkmanager cannot parse,
+  sha256 from F-Droid's transparency log); androidx and android_deps from
+  Google Maven / Maven Central (fdroid/maven_libs.py; Play services,
+  Firebase, ML Kit, ARCore and other non-free groups are never fetched,
+  they get empty placeholder aars because gn gen reads every aar);
+  r8, turbine, aapt2, protoc and kotlinc from Maven; error_prone, javac,
+  nullaway, manifest_merger and signflinger as Chromium's 3pp scripts make
+  them (mvn jar-with-dependencies); ijar from Bazel's source, dx from AOSP's,
+  the system API stubs from AOSP prebuilts/sdk (fdroid/java_tools.py).
+  Versions of what was CIPD-only come from reports/<version>/cipd-pins.json.
+  Then gn gen, ninja and an unsigned copy of the APK (fdroid/unsign_apk.py;
+  Chromium signs it with its debug key).
+
+  The build takes about 20 hours on 4 cores.
+
+  Version codes are Chromium's own (build/util/android_chrome_version.py):
+  BUILD * 100000 + PATCH * 100 + ABI digit, ABI 00 = arm, 04 = arm64,
+  09 = x64. Example: 158.0.8127.36 arm64 = 812703604.
+
+  New versions: the Repo's release.yml checks Android Stable every day
+  (https://chromiumdash.appspot.com/releases?platform=Android). For a new
+  version it writes reports/<version>/prune-list.txt (scan.yml) and
+  reports/<version>/cipd-pins.json (sync-trim.yml), builds this recipe on
+  GitHub Actions (a scanner finding fails it), and only then tags
+  v<version> with fdroid/release.txt holding versionName and versionCode.
+  checkupdates reads that file at the tag.
+
+  NDK version: grep android_ndk_version src/DEPS
+
+  Scanner: microG's com.google.android.gms classes and the stubs in
+  fdroid/stubs are expected (they replace Play services). The scanignore
+  entries are data or source files the build reads (reasons in
+  fdroid/scanignore.txt in the Repo).
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: fdroid/release.txt|versionCode=(\d+)|.|versionName=(\S+)
+CurrentVersion: 160.0.8195.60
+CurrentVersionCode: 819506004
