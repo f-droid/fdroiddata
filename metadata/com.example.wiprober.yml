@@ -23,9 +23,34 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 3.1.0
+    versionCode: 6
+    commit: 6fbe75e5ee6215059c1467d4b0bd895d78759d6f
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y make
+    gradle:
+      - yes
+    binary: 
+      https://github.com/htechno/WiProber/releases/download/v%v/WiProber-v%v-%c-fdroid.apk
+    srclibs:
+      - iperf3@acc0ed500fb2c421999948a72bb6a9e05af528d8
+    rm:
+      - app/src/main/jniLibs
+    prebuild: sed -E -i.bak -e '/^[[:space:]]+(if hashlib\.sha256|parser\.error\("Archive
+      does not match|subprocess\.run\(\["tar",)/d' -e 's@source = Path\(work\) / f"iperf-\{VERSION\}"@source
+      = args.archive.resolve()@' -e 's@CFLAGS="-O2 -fPIE"@CFLAGS=f"-O2 -fPIE 
+      -ffile-prefix-map={source}=/var/folders/40/7r8j10_j28l5xby8q54_c8mh0000gn/T/tmp0e6ne77h/iperf-3.22.1"@'
+      ../tools/build_iperf3.py && rm ../tools/build_iperf3.py.bak
+    scanignore:
+      - app/src/main/res/raw/mac_vendors.bin
+    build: python3 ../tools/build_iperf3.py $$NDK$$ $$iperf3$$
+    ndk: r27b
+
 AllowedAPKSigningKeys: 2ea29177e835dd5ce7fd94257e7589a7907c4fb4a2520d09fcdb448ae55b5b46
 
 AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v[0-9.]+-[0-9]+-fdroid$
-CurrentVersion: 3.0.0
-CurrentVersionCode: 5
+UpdateCheckMode: Tags ^v[0-9]+[.][0-9]+[.][0-9]+$
+CurrentVersion: 3.1.0
+CurrentVersionCode: 6
