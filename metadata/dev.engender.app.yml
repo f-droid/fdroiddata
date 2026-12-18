@@ -137,10 +137,51 @@ Builds:
       - npm run build
       - npx cap sync android
 
+  - versionName: 1.5.1
+    versionCode: 1005001999
+    commit: ca4049b7a8e2e2079b4f2ea14692b03f5d54225d
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y clang-17 lld-17 emscripten=3.1.69+dfsg-3 binaryen build-essential
+        cmake make autoconf automake libtool libtool-bin pkg-config tcl wabt zip
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky npm cargo
+    gradle:
+      - yes
+    srclibs:
+      - rolldown@v1.5.0
+      - lightningcss@v1.33.0
+    prebuild:
+      - sed -i "/^def releaseVersionCodeRaw = /s/= .*/= '$$VERCODE$$'/" build.gradle
+      - sed -i "/^def releaseVersionName = /s/= .*/= '$$VERSION$$'/" build.gradle
+      - cd ../..
+      - npm ci --ignore-scripts
+      - cargo fetch --locked --manifest-path $$rolldown$$/Cargo.toml
+      - cargo fetch --locked --manifest-path $$lightningcss$$/Cargo.toml
+    scanignore:
+      - node_modules/@capacitor/cli/assets/capacitor-cordova-android-plugins.tar.gz
+      - node_modules/@tesseract.js-data/
+    scandelete:
+      - node_modules
+    build:
+      - cd ../..
+      - export ENGENDER_VERSION=$$VERSION$$ ENGENDER_VERSION_CODE=$$VERCODE$$ NODE_OPTIONS=--max-old-space-size=4096
+        ANDROID_REQUIRE_RELEASE_VERSION=true
+      - node scripts/wasm.mjs build --native
+      - cargo build --release --offline --manifest-path $$rolldown$$/crates/rolldown_binding/Cargo.toml
+      - install -D -m644 $$rolldown$$/target/release/librolldown_binding.so node_modules/@rolldown/binding-linux-x64-gnu/rolldown-binding.linux-x64-gnu.node
+      - cargo build --release --offline --manifest-path $$lightningcss$$/node/Cargo.toml
+      - install -D -m644 $$lightningcss$$/target/release/liblightningcss_node.so node_modules/lightningcss-linux-x64-gnu/lightningcss.linux-x64-gnu.node
+      - node scripts/prepare-vendor-assets.mjs
+      - npm run build
+      - npx cap sync android
+
 AllowedAPKSigningKeys: 093e1e2967ca72559e0bef57e0a99d2584f08b4ba4c662ffbca7101ac4446f86
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
 UpdateCheckData: android/version-code.txt|^(\d+)$||^v(.+)$
-CurrentVersion: 1.4.0
-CurrentVersionCode: 1004000999
+CurrentVersion: 1.5.1
+CurrentVersionCode: 1005001999
