@@ -1,0 +1,64 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Fetches currency exchange rates from the Frankfurter API (api.frankfurter.dev).
+Categories:
+  - Finance Manager
+  - Unit Convertor
+License: GPL-3.0-only
+AuthorName: MatthyB
+AuthorEmail: info@4mytravels.app
+SourceCode: https://github.com/4mytravels/4mytravels-app
+IssueTracker: https://github.com/4mytravels/4mytravels-app/issues/
+Changelog: https://github.com/4mytravels/4mytravels-app/blob/HEAD/CHANGELOG.md
+
+AutoName: 4MyTravels
+
+RepoType: git
+Repo: https://github.com/4mytravels/4mytravels-app.git
+Binaries: 
+  https://github.com/4mytravels/4mytravels-app/releases/download/v%v/4mytravels-v%v.apk
+
+Builds:
+  - versionName: 1.1.4
+    versionCode: 114
+    commit: f0911ef89139e40347df72656caac719d7229f99
+    timeout: 10800
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+    init:
+      - cd ../..
+      - npm ci
+    gradle:
+      - yes
+    prebuild:
+      - cd ../..
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i -e '/signingConfig /d' android/app/build.gradle
+      - sed -i -e 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/'
+        android/gradle.properties
+      - sed -i '$a kotlin.jvm.target.validation.mode=warning' android/gradle.properties
+      - sed -i '1a\  "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},'
+        package.json
+    scanignore:
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-svg/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+    scandelete:
+      - node_modules
+      - public/jswasm/sqlite3.wasm
+
+AllowedAPKSigningKeys: c6062dd6f971bccd27f49b1725f74a44962a9082ffdf52f3b71d74dce88752ff
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([0-9][^"]*)"
+CurrentVersion: 1.1.4
+CurrentVersionCode: 114
