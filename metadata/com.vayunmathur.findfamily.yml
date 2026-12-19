@@ -342,9 +342,38 @@ Builds:
       - scripts/maps/tile_build/tests
     ndk: r29
 
+  - versionName: v2.7.0
+    versionCode: 20261218
+    commit: 6bf858f9320ed9be39ec5d60cb0dd36c15d4a2d7
+    subdir: findfamily
+    sudo:
+      - apt-get update
+      - apt-get install -y rustup gcc clang libc-dev libclang-dev
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.2
+    prebuild:
+      - sed -i -e 's|$cargoBin/||' ../build-logic/src/main/kotlin/RustNative.kt
+      - sed -i -e 's/Xmx8g/Xmx6144m/' ../gradle.properties
+      - echo 'formFactor=phone' >> ../gradle.properties
+      - sed -i -e '/build-artifacts.signal.org/,+2d' ../settings.gradle.kts
+      - sed -i -e '/dependsOn(verifyReleaseSigning)/d' ../build-logic/src/main/kotlin/common-conventions-app.gradle.kts
+    scandelete:
+      - '*/src/main/assets'
+      - library
+      - games/voxels/src/main/rust/shaders
+      - scripts/maps/tile_build/tests
+      - firmware
+      - '*/*/src/main/assets'
+      - weather/src/test/resources/wx
+    ndk: r29
+    postbuild: $$reproducible-apk-tools$$/inplace-fix.py --page-size 16 fix-pg-map-id
+      $$OUT$$ '7890d01316a67119d53ff520c24f6e2c6d9508fed853d9861f252c64278a34da'
+
 AllowedAPKSigningKeys: 176fcb2525573e5be8e1cb3a496dd97b137e81ca5b887a1d32cb894b4e5717b4
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: v2.6.11b
-CurrentVersionCode: 20261028
+CurrentVersion: v2.7.0
+CurrentVersionCode: 20261218
