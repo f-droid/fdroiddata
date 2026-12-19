@@ -172,9 +172,36 @@ Builds:
       - speech/libs
     ndk: r29
 
+  - versionName: v2.7.0
+    versionCode: 20261218
+    commit: 6bf858f9320ed9be39ec5d60cb0dd36c15d4a2d7
+    subdir: clock
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.2
+    prebuild:
+      - sed -i -e 's/Xmx8g/Xmx6144m/' ../gradle.properties
+      - echo 'formFactor=phone' >> ../gradle.properties
+      - sed -i -e '/build-artifacts.signal.org/,+2d' ../settings.gradle.kts
+      - sed -i -e '/dependsOn(verifyReleaseSigning)/d' ../build-logic/src/main/kotlin/common-conventions-app.gradle.kts
+    scanignore:
+      - clock/src/main/assets
+    scandelete:
+      - '*/src/main/assets'
+      - library
+      - games/voxels/src/main/rust/shaders
+      - scripts/maps/tile_build/tests
+      - firmware
+      - '*/*/src/main/assets'
+      - weather/src/test/resources/wx
+    ndk: r29
+    postbuild: $$reproducible-apk-tools$$/inplace-fix.py --page-size 16 fix-pg-map-id
+      $$OUT$$ '358cda171b54b0002854be09b10f59afc96660aa22bfa553268acd052eb135f6'
+
 AllowedAPKSigningKeys: 176fcb2525573e5be8e1cb3a496dd97b137e81ca5b887a1d32cb894b4e5717b4
 
 AutoUpdateMode: None
 UpdateCheckMode: None
-CurrentVersion: v2.6.4
-CurrentVersionCode: 20260731
+CurrentVersion: v2.7.0
+CurrentVersionCode: 20261218
