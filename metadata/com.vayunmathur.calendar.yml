@@ -277,9 +277,34 @@ Builds:
       - scripts/maps/tile_build/tests
     ndk: r29
 
+  - versionName: v2.7.0
+    versionCode: 20261218
+    commit: 6bf858f9320ed9be39ec5d60cb0dd36c15d4a2d7
+    subdir: calendar
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.2
+    prebuild:
+      - sed -i -e 's/Xmx8g/Xmx6144m/' ../gradle.properties
+      - echo 'formFactor=phone' >> ../gradle.properties
+      - sed -i -e '/build-artifacts.signal.org/,+2d' ../settings.gradle.kts
+      - sed -i -e '/dependsOn(verifyReleaseSigning)/d' ../build-logic/src/main/kotlin/common-conventions-app.gradle.kts
+    scandelete:
+      - '*/src/main/assets'
+      - library
+      - games/voxels/src/main/rust/shaders
+      - scripts/maps/tile_build/tests
+      - firmware
+      - '*/*/src/main/assets'
+      - weather/src/test/resources/wx
+    ndk: r29
+    postbuild: $$reproducible-apk-tools$$/inplace-fix.py --page-size 16 fix-pg-map-id
+      $$OUT$$ '4c5deb8e515697695aa98be998fd50e8b21438112cfb21d6a05ce0d9c06e60f3'
+
 AllowedAPKSigningKeys: 176fcb2525573e5be8e1cb3a496dd97b137e81ca5b887a1d32cb894b4e5717b4
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: v2.6.11b
-CurrentVersionCode: 20261028
+CurrentVersion: v2.7.0
+CurrentVersionCode: 20261218
