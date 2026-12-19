@@ -384,10 +384,50 @@ Builds:
       - ../scripts/build-plugin-wasm.sh
     ndk: r27c
 
+  - versionName: 0.5.13-beta
+    versionCode: 48
+    commit: bb5c9427e369e8b19d4531998ae2f31e2eec4503
+    timeout: 14400
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends make g++ libc-dev autoconf automake
+        libtool pkg-config libssl-dev rustup python3-venv jq icu-devtools
+    gradle:
+      - yes
+    rm:
+      - fuzz
+    prebuild:
+      - rustup toolchain install 1.98.0 --profile minimal
+      - rustup default 1.98.0
+      - rustup target add aarch64-linux-android x86_64-linux-android wasm32-unknown-unknown
+      - CLANG_PRE="$$NDK$$/toolchains/llvm/prebuilt/linux-x86_64/bin"
+      - mkdir -p ../.cargo
+      - echo '[target.x86_64-linux-android]' > ../.cargo/config.toml
+      - echo "linker = \"$CLANG_PRE/x86_64-linux-android34-clang\"" >> ../.cargo/config.toml
+      - echo 'rustflags = ["-C", "link-arg=-lc++_shared"]' >> ../.cargo/config.toml
+      - echo '[target.aarch64-linux-android]' >> ../.cargo/config.toml
+      - echo "linker = \"$CLANG_PRE/aarch64-linux-android34-clang\"" >> ../.cargo/config.toml
+      - echo 'rustflags = ["-C", "link-arg=-lc++_shared"]' >> ../.cargo/config.toml
+      - printf 'sdk.dir=%s\nndk.dir=%s\n' "$$SDK$$" "$$NDK$$" > ../local.properties
+    scanignore:
+      - core/src/long_trip/data/region_adjacency.bin
+      - core/src/routing/elevation/data/country_polys.bin
+      - patches/comaps/drules-overview/drules_proto_default_dark.bin
+      - patches/comaps/drules-overview/drules_proto_default_light.bin
+    scandelete:
+      - navi-cat/tests
+    build:
+      - export ANDROID_NDK_HOME="$$NDK$$"
+      - export ANDROID_HOME="$$SDK$$"
+      - ../scripts/build-android-native.sh all release
+      - ../scripts/build-plugin-wasm.sh
+    ndk: r27c
+
 AllowedAPKSigningKeys: 7a6a218e8a497a51232ca11c9a10b362769c4969fa7dd26b359838a08cb7dd9a
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9]+)?$
 UpdateCheckData: app/build.gradle.kts|versionCode\s=\s(\d+)|.|versionName\s=\s"(.*)"
-CurrentVersion: 0.5.11-beta
-CurrentVersionCode: 46
+CurrentVersion: 0.5.13-beta
+CurrentVersionCode: 48
