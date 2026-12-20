@@ -1,0 +1,55 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Location fallback uses ip-api.com/ipwhois.app, whose server code is not
+      published.
+  TetheredNet:
+    en-US: Location fallback and reverse geocoding rely on fixed services (ip-api.com,
+      ipwhois.app, Nominatim).
+Categories:
+  - Religion
+License: MIT
+AuthorName: MuslimTechnician
+AuthorEmail: Muslimtechnician@proton.me
+SourceCode: https://github.com/MuslimTechnician/muajjin
+IssueTracker: https://github.com/MuslimTechnician/muajjin/issues
+Changelog: https://github.com/MuslimTechnician/muajjin/releases
+
+AutoName: Muajjin
+
+RepoType: git
+Repo: https://github.com/MuslimTechnician/muajjin
+Binaries: 
+  https://github.com/MuslimTechnician/muajjin/releases/download/v%v/muajjin-v%v-fdroid.apk
+
+Builds:
+  - versionName: 2.7.5
+    versionCode: 275
+    commit: fabdaa6c5ef810a433aff711d2ac1bcca85f8c99
+    subdir: android
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+    gradle:
+      - yes
+    output: app/build/outputs/apk/release/*.apk
+    prebuild:
+      - cd ..
+      - npm ci
+      - npm run build
+      - npx cap sync android
+    scandelete:
+      - node_modules
+
+AllowedAPKSigningKeys: 972e978397dc4dbb4b5432d9d016702cde09d129e1d819130360942ab1f169af
+
+MaintainerNotes: |-
+  The web bundle is built from source with npm (Vite) and synced into the
+  Android project via Capacitor before the Gradle build. The default Vite
+  build mode excludes the GitHub self-update checker, which is only compiled
+  into APKs distributed via GitHub Releases.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 2.7.5
+CurrentVersionCode: 275
