@@ -256,7 +256,32 @@ Builds:
       - cp yggdrasil.aar ../../app/libs
     ndk: r21e
 
+  - versionName: 0.1-023
+    versionCode: 23
+    commit: 5f2f6c6d82ac8ef4c068757425b0b5fe16660f34
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y golang-go
+    gradle:
+      - yes
+    prebuild:
+      - sdkmanager 'platforms;android-21'
+      - sed -i -e 's/-target android/-target android -androidapi 21/g' ../libs/yggdrasil-go/contrib/mobile/build
+    build:
+      - mkdir libs
+      - cd ..
+      - export GOPATH="$PWD/golang"
+      - export PATH="$GOPATH/bin:$PATH"
+      - go install golang.org/x/mobile/cmd/gomobile@latest
+      - cd libs/yggdrasil-go
+      - gomobile init
+      - ./contrib/mobile/build -a
+      - cp yggdrasil.aar ../../app/libs
+    ndk: r21e
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.1-022
-CurrentVersionCode: 22
+CurrentVersion: 0.1-023
+CurrentVersionCode: 23
