@@ -1,0 +1,123 @@
+Categories:
+  - Note
+  - Text Editor
+License: GPL-3.0-only
+AuthorName: rizzonicola
+AuthorWebSite: https://github.com/rizzonicola
+SourceCode: https://github.com/rizzonicola/Scripta
+IssueTracker: https://github.com/rizzonicola/Scripta/issues
+Changelog: https://github.com/rizzonicola/Scripta/releases
+
+AutoName: Scripta
+
+RepoType: git
+Repo: https://github.com/rizzonicola/Scripta.git
+
+Builds:
+  - versionName: 1.3.3
+    versionCode: 4031
+    commit: 7790bfd34fc51617193329418e53f54ef7b30d32
+    timeout: 10800
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - windows
+    prebuild:
+      - echo "sdk.dir=$$SDK$$" > android/local.properties
+      - "flutterVersion=$(sed -n -E 's/.*\"flutter\": \"([^\"]+)\".*/\\1/p' .fvmrc)"
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+    ndk: 28.2.13676358
+
+  - versionName: 1.3.3
+    versionCode: 4032
+    commit: 7790bfd34fc51617193329418e53f54ef7b30d32
+    timeout: 10800
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - windows
+    prebuild:
+      - echo "sdk.dir=$$SDK$$" > android/local.properties
+      - "flutterVersion=$(sed -n -E 's/.*\"flutter\": \"([^\"]+)\".*/\\1/p' .fvmrc)"
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm64
+    ndk: 28.2.13676358
+
+  - versionName: 1.3.3
+    versionCode: 4033
+    commit: 7790bfd34fc51617193329418e53f54ef7b30d32
+    timeout: 10800
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - windows
+    prebuild:
+      - echo "sdk.dir=$$SDK$$" > android/local.properties
+      - "flutterVersion=$(sed -n -E 's/.*\"flutter\": \"([^\"]+)\".*/\\1/p' .fvmrc)"
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-x64
+    ndk: 28.2.13676358
+
+MaintainerNotes: |-
+  Builds with the Flutter version pinned in .fvmrc (currently 3.50.3): the
+  prebuild checks it out in the flutter@stable srclib, so the recipe does not
+  need a new srclib pin for every release. The pub cache is kept inside the
+  source tree so the scanner also checks dependencies.
+  The app reads release signing credentials from android/key.properties, which
+  is not present in the F-Droid build, so the APK is left unsigned and is then
+  signed with the F-Droid per-app key. There is no debug signing fallback. The app
+  uses compileSdk/targetSdk 37 and NDK 28.2.13676358; the build environment must
+  provide platforms;android-37, build-tools;37.0.0 and that NDK. The current app
+  does not use google_fonts, so it does not fetch fonts at runtime.
+  The app encodes the ABI rank in the lowest versionCode digit for
+  --split-per-abi builds (versionCode * 10 + 1 for armeabi-v7a, + 2 for
+  arm64-v8a, + 3 for x86_64); universal APK/AAB builds keep the base code.
+  The three build entries use 4031, 4032 and 4033; VercodeOperation keeps the
+  same mapping on automatic updates.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s([0-9.]+)\+
+CurrentVersion: 1.3.3
+CurrentVersionCode: 4033
