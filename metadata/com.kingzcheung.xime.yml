@@ -341,9 +341,50 @@ Builds:
     scandelete:
       - app/src/main/jni/librime-predict/tools/make_predict_data/Cargo.toml
 
+  - versionName: 3.7.1
+    versionCode: 20261222
+    commit: f44e972339195cfd2ed12f25b769506dd597fdec
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y python-is-python3
+      - apt-get install -y gcc libc-dev
+    gradle:
+      - yes
+    srclibs:
+      - rustup@1.28.2
+    prebuild:
+      - mkdir -p build
+      - sed -i -e '/abiFilters += listOf/d' -e 's/include(.*)/include("arm64-v8a")/'
+        -e '/isUniversalApk/s/true/false/' build.gradle.kts
+      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
+        ../gradle/wrapper/gradle-wrapper.properties
+      - sed -i -e '/tencent/d' -e '/aliyun/d' ../settings.gradle.kts
+      - sdkmanager 'cmake;3.30.3'
+      - $$rustup$$/rustup-init.sh -y --profile minimal --default-toolchain 1.100.1
+        --target aarch64-linux-android
+    scanignore:
+      - app/src/main/assets/ChaiPUA-0.2.7-snow.ttf
+      - app/src/main/assets/corrector/wubi_freq.bin
+    scandelete:
+      - app/src/main/jni/librime-predict/tools/make_predict_data/Cargo.toml
+      - app/src/main/jni/MNN/3rd_party/flatbuffers/package.json
+      - app/src/main/jni/MNN/3rd_party/flatbuffers/tests/rust_usage_test/Cargo.toml
+      - app/src/main/jni/MNN/3rd_party/flatbuffers/tests/javatest.bin
+      - app/src/main/jni/MNN/tools/cv/imgs/cat__
+      - app/src/main/jni/MNN/apps/Android/MnnLlmChat/build.gradle
+      - app/src/main/jni/MNN/apps/Android/MnnLlmChat/app/build.gradle
+    build:
+      - pushd ..
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - ABI=arm64-v8a bash scripts/build-p2p-android.sh
+      - popd
+    ndk: 29.0.14206865
+
 AllowedAPKSigningKeys: 48f3d427d35d44631bb38da8f48800efdf7ba3b2e115e6ba6ec3a1651e7910c7
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$
-CurrentVersion: 3.4.3
-CurrentVersionCode: 20261029
+CurrentVersion: 3.7.1
+CurrentVersionCode: 20261222
