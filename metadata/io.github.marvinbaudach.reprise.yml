@@ -1,0 +1,48 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Artist portraits and some cover art are fetched from Deezer, a non-free
+      service, and this cannot be turned off.
+Categories:
+  - Local Media Player
+  - Multimedia
+License: GPL-3.0-or-later
+AuthorName: Marvin Baudach
+SourceCode: https://github.com/marvinbaudach/reprise
+IssueTracker: https://github.com/marvinbaudach/reprise/issues
+Changelog: https://github.com/marvinbaudach/reprise/blob/HEAD/CHANGELOG.md
+
+AutoName: Reprise
+
+RepoType: git
+Repo: https://github.com/marvinbaudach/reprise.git
+Binaries: 
+  https://github.com/marvinbaudach/reprise/releases/download/android-v%v/Reprise-Android-%v.apk
+
+Builds:
+  - versionName: 0.1.335
+    versionCode: 335
+    commit: 4863320697811152605730ccd7a1df3d71ee0b92
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc libc6-dev rustup
+    gradle:
+      - yes
+    rm:
+      - android/package.json
+      - showroom
+    prebuild: sdkmanager "platforms;android-37.1" "build-tools;37.0.0"
+    build:
+      - rustup show active-toolchain
+      - export ANDROID_NDK_HOME=$$NDK$$
+      - ANDROID_TARGET=aarch64-linux-android ANDROID_ABI=arm64-v8a ANDROID_API=26
+        ../../scripts/android-build.sh
+      - ANDROID_TARGET=x86_64-linux-android ANDROID_ABI=x86_64 ANDROID_API=26 ../../scripts/android-build.sh
+    ndk: 30.0.16248370
+
+AllowedAPKSigningKeys: c154307e3e8fa6a17b2cc000a08f03d144518242de5d0f622891083ef090d0da
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^android-v\d+\.\d+\.\d+$
+CurrentVersion: 0.1.335
+CurrentVersionCode: 335
