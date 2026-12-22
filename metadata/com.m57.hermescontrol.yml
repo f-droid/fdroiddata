@@ -389,11 +389,28 @@ Builds:
       - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
         --replace unaligned.apk $$OUT$$
 
+  - versionName: 5.3.5
+    versionCode: 50305
+    commit: a7703f7834f22edd6bccf985c1fde19d1913cf71
+    subdir: app
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    prebuild:
+      - sed -i '/foojay/d' ../settings.gradle.kts
+      - sed -i -e '/versionCode =/c versionCode = $$VERCODE$$' build.gradle.kts
+      - sed -i -e '/versionName =/c versionName = "$$VERSION$$"' build.gradle.kts
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
 AllowedAPKSigningKeys: b512258d20fd4e65a1ea4f62623bd4f18700c1ce48c302ae0fbb5e31736d192f
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: HTTP
 UpdateCheckData: 
   https://github.com/Hy4ri/hermes-mobile/releases/latest/download/version.txt|versionCode=(\d+)|.|versionName=(.+)
-CurrentVersion: 5.3.0
-CurrentVersionCode: 50300
+CurrentVersion: 5.3.5
+CurrentVersionCode: 50305
