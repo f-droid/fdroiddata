@@ -1,0 +1,64 @@
+Categories:
+  - Speech Recognizer
+License: MIT
+AuthorName: Wennington Dias Aquino
+AuthorEmail: wenningtondiasx25@gmail.com
+AuthorWebSite: https://github.com/Wennington123
+WebSite: https://wennington123.github.io/FeatherTranskript/
+SourceCode: https://github.com/Wennington123/FeatherTranskript
+IssueTracker: https://github.com/Wennington123/FeatherTranskript/issues
+Changelog: https://github.com/Wennington123/FeatherTranskript/releases
+Donate: https://ko-fi.com/wenningtondaquino
+
+AutoName: FeatherTranskript
+
+RepoType: git
+Repo: https://github.com/Wennington123/FeatherTranskript.git
+
+Builds:
+  - versionName: 1.3.7
+    versionCode: 16
+    commit: 0501514861815d51a6125a068c7a2c39a1ab7523
+    subdir: mobile
+    sudo:
+      - apt-get update
+      - apt-get install -y nodejs npm
+    init:
+      - export EXPO_NO_TELEMETRY=1
+      - npm ci --omit=dev --no-audit --no-fund
+    output: android/app/build/outputs/apk/release/app-release-unsigned.apk
+    prebuild:
+      - sed -i -e '1a "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},'
+        package.json
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sdkmanager 'cmake;3.22.1'
+      - export EXPO_NO_TELEMETRY=1
+      - npx expo prebuild --platform android --clean --no-install
+      - sed -i -e 's/versionCode [0-9]\+/versionCode $$VERCODE$$/' -e 's/versionName
+        "[^"]*"/versionName "$$VERSION$$"/' android/app/build.gradle
+      - sed -i -e '/signingConfig /d' android/app/build.gradle
+      - sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a,armeabi-v7a/'
+        android/gradle.properties
+      - sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/'
+        android/gradle.properties
+    scanignore:
+      - mobile/android/build.gradle
+      - mobile/node_modules/react-native/sdks/hermesc/linux64-bin/hermesc
+      - mobile/node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - mobile/node_modules/expo/node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - mobile/node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle
+      - mobile/node_modules/react-native-safe-area-context/android/build.gradle
+      - mobile/node_modules/react-native-screens/android/build.gradle
+    scandelete:
+      - mobile/node_modules
+    build:
+      - cd android
+      - gradle :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+    ndk: 26.1.10909125
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^apk-v[0-9.]+$
+UpdateCheckData: mobile/app.json|"versionCode":\s*(\d+)|.|"version":\s*"([^"]+)"
+CurrentVersion: 1.3.7
+CurrentVersionCode: 16
