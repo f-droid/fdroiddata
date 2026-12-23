@@ -119,6 +119,159 @@ Builds:
       - node_modules
     build: gradle -p android assembleRelease --init-script init.gradle
 
+  - versionName: 1.0.2
+    versionCode: 3001
+    commit: 3d6cc6202f755c453aa1facd72d6d374717ab425
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+    init: npm ci
+    output: android/app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned.apk
+    prebuild:
+      - sed -i -e '1a "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},'
+        package.json
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - npx expo prebuild -p android --clean
+      - node -e 'const fs=require("fs");const p="android/app/build.gradle";let s=fs.readFileSync(p,"utf8");const
+        b="\n    splits {\n        abi {\n enable true\n            reset()\n            include
+        \"armeabi-v7a\", \"arm64-v8a\", \"x86_64\"\n            universalApk false\n        }\n
+        }\n    applicationVariants.all { variant ->\n variant.outputs.each { output
+        ->\n            def versionCodes = [\"armeabi-v7a\":1, \"arm64-v8a\":2, \"x86_64\":3]\n            def
+        abi = output.getFilter(com.android.build.OutputFile.ABI)\n            if (abi
+        == null) return\n            output.versionCodeOverride = variant.versionCode
+        * 1000 + versionCodes.get(abi, 0)\n        }\n }\n";if(!s.includes("splits
+        {")){fs.writeFileSync(p,s.replace("android {","android {"+b))}'
+      - node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let
+        s=fs.readFileSync(p,"utf8");s=s.replace("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">","<manifest
+        xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">");for(const
+        x of 
+        ["android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","android.permission.RECORD_AUDIO","android.permission.READ_EXTERNAL_STORAGE","android.permission.WRITE_EXTERNAL_STORAGE","android.permission.SYSTEM_ALERT_WINDOW"]){const
+        t="  <uses-permission android:name=\""+x+"\"/>";const r=" <uses-permission
+        android:name=\""+x+"\" 
+        tools:node=\"remove\"/>";s=s.includes(t)?s.replace(t,r):s.replace("</manifest>",r+"\n</manifest>")}fs.writeFileSync(p,s)'
+      - sed -i '/reactNativeArchitectures=/d' android/gradle.properties
+      - echo 'reactNativeArchitectures=armeabi-v7a' >> android/gradle.properties
+      - sed -i -e '/signingConfig /d' android/app/build.gradle
+      - echo 'allprojects { tasks.configureEach { t -> if (t.class.name.contains("KotlinCompile"))
+        { try { t.kotlinOptions.freeCompilerArgs += "-Xskip-metadata-version-check"
+        } catch (Exception e) { try { t.compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+        } catch (Exception ex) {} } } } }' > android/init.gradle
+    scanignore:
+      - node_modules/react-native/sdks/hermesc/linux64-bin/hermesc
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native-svg/android/build.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+    scandelete:
+      - node_modules
+    build: gradle -p android assembleRelease --init-script init.gradle
+
+  - versionName: 1.0.2
+    versionCode: 3002
+    commit: 3d6cc6202f755c453aa1facd72d6d374717ab425
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+    init: npm ci
+    output: android/app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+    prebuild:
+      - sed -i -e '1a "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},'
+        package.json
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - npx expo prebuild -p android --clean
+      - node -e 'const fs=require("fs");const p="android/app/build.gradle";let s=fs.readFileSync(p,"utf8");const
+        b="\n    splits {\n        abi {\n enable true\n            reset()\n            include
+        \"armeabi-v7a\", \"arm64-v8a\", \"x86_64\"\n            universalApk false\n        }\n
+        }\n    applicationVariants.all { variant ->\n variant.outputs.each { output
+        ->\n            def versionCodes = [\"armeabi-v7a\":1, \"arm64-v8a\":2, \"x86_64\":3]\n            def
+        abi = output.getFilter(com.android.build.OutputFile.ABI)\n            if (abi
+        == null) return\n            output.versionCodeOverride = variant.versionCode
+        * 1000 + versionCodes.get(abi, 0)\n        }\n }\n";if(!s.includes("splits
+        {")){fs.writeFileSync(p,s.replace("android {","android {"+b))}'
+      - node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let
+        s=fs.readFileSync(p,"utf8");s=s.replace("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">","<manifest
+        xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">");for(const
+        x of 
+        ["android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","android.permission.RECORD_AUDIO","android.permission.READ_EXTERNAL_STORAGE","android.permission.WRITE_EXTERNAL_STORAGE","android.permission.SYSTEM_ALERT_WINDOW"]){const
+        t="  <uses-permission android:name=\""+x+"\"/>";const r=" <uses-permission
+        android:name=\""+x+"\" 
+        tools:node=\"remove\"/>";s=s.includes(t)?s.replace(t,r):s.replace("</manifest>",r+"\n</manifest>")}fs.writeFileSync(p,s)'
+      - sed -i '/reactNativeArchitectures=/d' android/gradle.properties
+      - echo 'reactNativeArchitectures=arm64-v8a' >> android/gradle.properties
+      - sed -i -e '/signingConfig /d' android/app/build.gradle
+      - echo 'allprojects { tasks.configureEach { t -> if (t.class.name.contains("KotlinCompile"))
+        { try { t.kotlinOptions.freeCompilerArgs += "-Xskip-metadata-version-check"
+        } catch (Exception e) { try { t.compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+        } catch (Exception ex) {} } } } }' > android/init.gradle
+    scanignore:
+      - node_modules/react-native/sdks/hermesc/linux64-bin/hermesc
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native-svg/android/build.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+    scandelete:
+      - node_modules
+    build: gradle -p android assembleRelease --init-script init.gradle
+
+  - versionName: 1.0.2
+    versionCode: 3003
+    commit: 3d6cc6202f755c453aa1facd72d6d374717ab425
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+    init: npm ci
+    output: android/app/build/outputs/apk/release/app-x86_64-release-unsigned.apk
+    prebuild:
+      - sed -i -e '1a "expo":{"autolinking":{"android":{"buildFromSource":[".*"]}}},'
+        package.json
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - npx expo prebuild -p android --clean
+      - node -e 'const fs=require("fs");const p="android/app/build.gradle";let s=fs.readFileSync(p,"utf8");const
+        b="\n    splits {\n        abi {\n enable true\n            reset()\n            include
+        \"armeabi-v7a\", \"arm64-v8a\", \"x86_64\"\n            universalApk false\n        }\n
+        }\n    applicationVariants.all { variant ->\n variant.outputs.each { output
+        ->\n            def versionCodes = [\"armeabi-v7a\":1, \"arm64-v8a\":2, \"x86_64\":3]\n            def
+        abi = output.getFilter(com.android.build.OutputFile.ABI)\n            if (abi
+        == null) return\n            output.versionCodeOverride = variant.versionCode
+        * 1000 + versionCodes.get(abi, 0)\n        }\n }\n";if(!s.includes("splits
+        {")){fs.writeFileSync(p,s.replace("android {","android {"+b))}'
+      - node -e 'const fs=require("fs");const p="android/app/src/main/AndroidManifest.xml";let
+        s=fs.readFileSync(p,"utf8");s=s.replace("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">","<manifest
+        xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\">");for(const
+        x of 
+        ["android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","android.permission.RECORD_AUDIO","android.permission.READ_EXTERNAL_STORAGE","android.permission.WRITE_EXTERNAL_STORAGE","android.permission.SYSTEM_ALERT_WINDOW"]){const
+        t="  <uses-permission android:name=\""+x+"\"/>";const r=" <uses-permission
+        android:name=\""+x+"\" 
+        tools:node=\"remove\"/>";s=s.includes(t)?s.replace(t,r):s.replace("</manifest>",r+"\n</manifest>")}fs.writeFileSync(p,s)'
+      - sed -i '/reactNativeArchitectures=/d' android/gradle.properties
+      - echo 'reactNativeArchitectures=x86_64' >> android/gradle.properties
+      - sed -i -e '/signingConfig /d' android/app/build.gradle
+      - echo 'allprojects { tasks.configureEach { t -> if (t.class.name.contains("KotlinCompile"))
+        { try { t.kotlinOptions.freeCompilerArgs += "-Xskip-metadata-version-check"
+        } catch (Exception e) { try { t.compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
+        } catch (Exception ex) {} } } } }' > android/init.gradle
+    scanignore:
+      - node_modules/react-native/sdks/hermesc/linux64-bin/hermesc
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native-svg/android/build.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+    scandelete:
+      - node_modules
+    build: gradle -p android assembleRelease --init-script init.gradle
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 VercodeOperation:
@@ -126,5 +279,5 @@ VercodeOperation:
   - 1000 * %c + 2
   - 1000 * %c + 3
 UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([^"]+)"
-CurrentVersion: 1.0.0
-CurrentVersionCode: 1003
+CurrentVersion: 1.0.2
+CurrentVersionCode: 3003
