@@ -68,11 +68,39 @@ Builds:
       - npx tauri android build --apk --target aarch64 --split-per-abi
     ndk: r27b
 
+  - versionName: 1.128.0.1205
+    versionCode: 1001205
+    commit: 8947df4ad183d0c2d8f504abfc3527d5eedaf142
+    subdir: src-tauri/gen/android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends build-essential pkg-config nodejs
+        npm rustup
+    output: build/outputs/apk/arm64/release/app-arm64-release-unsigned.apk
+    prebuild:
+      - sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;35.0.0'
+        'build-tools;36.0.0'
+      - sed -i -e '/REQUEST_INSTALL_PACKAGES/d' src/main/AndroidManifest.xml
+      - rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
+      - cd ../../../..
+      - npm ci
+    scandelete:
+      - node_modules
+    build:
+      - export KARASU_NO_SELF_UPDATE=1 KARASU_UNSIGNED=1
+      - export CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_OPT_LEVEL=s
+      - export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+      - ln -s "$(command -v gradle)" ../gradlew
+      - cd ../../../..
+      - export RUSTFLAGS="--remap-path-prefix=$PWD=/build --remap-path-prefix=$HOME/.cargo=/cargo"
+      - npx tauri android build --apk --target aarch64 --split-per-abi
+    ndk: r27b
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
 VercodeOperation:
   - '%c + 1000000'
 UpdateCheckData: 
   src-tauri/src/commands/update.rs|COMMIT_NUMBER:\s*u32\s*=\s*(\d+);|.|FULL_VERSION:\s*&str\s*=\s*"([^"]+)";
-CurrentVersion: 1.85.0.995
-CurrentVersionCode: 1000995
+CurrentVersion: 1.128.0.1205
+CurrentVersionCode: 1001205
