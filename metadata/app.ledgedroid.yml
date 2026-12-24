@@ -1,0 +1,38 @@
+Categories:
+  - Finance Manager
+License: GPL-3.0-only
+AuthorName: Harvey R.
+SourceCode: https://github.com/hnvy/ledgedroid
+IssueTracker: https://github.com/hnvy/ledgedroid/issues
+Changelog: https://github.com/hnvy/ledgedroid/releases
+
+AutoName: Ledgedroid
+
+RepoType: git
+Repo: https://github.com/hnvy/ledgedroid.git
+Binaries: https://github.com/hnvy/ledgedroid/releases/download/v%v/ledgedroid-%v.apk
+
+Builds:
+  - versionName: 1.10.3
+    versionCode: 11003
+    commit: 5aae547205f40c02388850eb8634527cd7c76bbc
+    subdir: app
+    gradle:
+      - yes
+    prebuild:
+      - sed -i -e '/signingConfig = /d' build.gradle.kts
+      - echo "version=$$VERSION$$" > src/main/assets/build.properties
+      - echo "versionCode=$$VERCODE$$" >> src/main/assets/build.properties
+      - echo "commit=$(git rev-parse --short=7 HEAD)" >> src/main/assets/build.properties
+      - echo "built=$(TZ=UTC0 git show -s --date=format-local:%Y-%m-%d --format=%cd
+        HEAD)" >> src/main/assets/build.properties
+      - echo "repository=https://github.com/hnvy/ledgedroid" >> src/main/assets/build.properties
+
+AllowedAPKSigningKeys: dbe02184bb3ee0b02a0936587ec0ec5becda6d9486296f2f1681b749160adba5
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckData: app/build.gradle.kts|versionCode = .*\?:\s*(\d+)|.|versionName =
+  .*\?:\s*"([\d.]+)"
+CurrentVersion: 1.10.3
+CurrentVersionCode: 11003
