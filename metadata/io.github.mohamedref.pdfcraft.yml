@@ -1,0 +1,58 @@
+Categories:
+  - Note
+  - OCR
+  - Reading
+  - Writing
+License: MIT
+AuthorName: Mohamed Refaat
+SourceCode: https://github.com/MohamedRef/pdfcraft-android
+IssueTracker: https://github.com/MohamedRef/pdfcraft-android/issues
+Translation: https://github.com/MohamedRef/pdfcraft-android/blob/main/docs/TRANSLATING.md
+Changelog: https://github.com/MohamedRef/pdfcraft-android/releases
+
+AutoName: PdfCraft Custom
+
+RepoType: git
+Repo: https://github.com/MohamedRef/pdfcraft-android.git
+Binaries: 
+  https://github.com/MohamedRef/pdfcraft-android/releases/download/v%v/pdfcraft-android-%v.apk
+
+Builds:
+  - versionName: 2026.12.17
+    versionCode: 2026120172
+    commit: 2ca682c571373abc07e23f1b4771b86960d26810
+    subdir: apps/pdfcraft-android/android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential rustup
+    gradle:
+      - yes
+    srclibs:
+      - tesseract4android@4.9.0
+    rm:
+      - apps/pdfcraft-android/android/app/libs/tesseract4android-4.9.0.aar
+      - crates/u3d/tests/fixtures/*.idtf.gz
+      - crates/u3d/tests/fixtures/RGB.tga.gz
+    prebuild:
+      - sed -i -e '/GITHUB_ACTIONS/,/^        }$/d' ../settings.gradle.kts
+      - cd ../../../..
+      - rustup show active-toolchain
+      - cargo install --locked --version $(sed -n -E 's/.*cargo install cargo-ndk
+        --version ([0-9.]+).*/\1/p' .github/workflows/release.yml) cargo-ndk
+    build: GRADLE=gradle ../../../../scripts/build_tesseract4android.sh $$tesseract4android$$
+      libs/tesseract4android-4.9.0.aar arm64-v8a
+    ndk: 29.0.14206865
+    gradleprops:
+      - pdfcraft.abis=arm64-v8a
+      - pdfcraft.unsigned=true
+
+AllowedAPKSigningKeys: 373976ad691fee59ffb7c7b149f6e0f5d654b79361157a05d8b3b48c0eec8704
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+VercodeOperation:
+  - '%c * 10 + 2'
+UpdateCheckData: 
+  apps/pdfcraft-android/android/gradle.properties|pdfcraft\.versionCode=(\d+)|.|pdfcraft\.version=(.+)
+CurrentVersion: 2026.12.17
+CurrentVersionCode: 2026120172
