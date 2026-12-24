@@ -2915,6 +2915,41 @@ Builds:
         --replace "$$OUT$$" "$$OUT$$.aligned"
       - mv "$$OUT$$.aligned" "$$OUT$$"
 
+  - versionName: 3.0.1
+    versionCode: 2026122401
+    commit: b3ee5a8a02360f75cd1c9ca22aed32aeb9e76ccf
+    subdir: android/app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y rustup gcc libc-dev
+    gradle:
+      - production
+    srclibs:
+      - reproducible-apk-tools@ca728486d42a79f1c9ec0c6ec755c39f251911a8
+    rm:
+      - Archived/Flutter
+    prebuild:
+      - rust_version=$(sed -nE 's/^[[:space:]]+toolchain:[[:space:]]+"([^"]+)"$/\1/p'
+        ../../.github/workflows/android.yml)
+      - '[[ "$rust_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - rustup default "$rust_version"
+      - rustc --version | grep -F "rustc $rust_version "
+      - rustup target add aarch64-linux-android x86_64-linux-android armv7-linux-androideabi
+      - source ../../Build/versions/android.properties
+      - test "$BUILD_NUMBER" = "$$VERCODE$$"
+      - test "$VERSION_NAME" = "$$VERSION$$"
+      - sed -i -E '/^fluxBuildVersion(Code|Name)=/d' ../gradle.properties
+      - printf '\nfluxBuildVersionCode=%s\n' "$BUILD_NUMBER" >> ../gradle.properties
+      - printf 'fluxBuildVersionName=%s\n' "$VERSION_NAME" >> ../gradle.properties
+    ndk: 29.0.14206865
+    gradleprops:
+      - fluxAndroidIncludeArmv7=1
+    postbuild:
+      - python3 "$$reproducible-apk-tools$$/zipalign.py" --page-size 16 --pad-like-apksigner
+        --replace "$$OUT$$" "$$OUT$$.aligned"
+      - mv "$$OUT$$.aligned" "$$OUT$$"
+
 AllowedAPKSigningKeys:
   - fee5401bc9d59cf5a8a461ba9698c482e87ed8ffb9258786a3d01d0356ea2ebb
   - d8e5c241fc3ed7e8b1fdcfb237e4b2680e763e3c2c1412c91ff568d6c57eabd7
@@ -2923,5 +2958,5 @@ AutoUpdateMode: None
 UpdateCheckMode: Tags ^android/v[0-9]+\.[0-9]+\.[0-9]+(?:-build\.[1-9][0-9]{0,9})?$
 UpdateCheckData: 
   Build/versions/android.properties|(?m)^BUILD_NUMBER=(\d+)$|.|(?m)^VERSION_NAME=([0-9]+\.[0-9]+\.[0-9]+)$
-CurrentVersion: 3.0.0
-CurrentVersionCode: 2026121801
+CurrentVersion: 3.0.1
+CurrentVersionCode: 2026122401
