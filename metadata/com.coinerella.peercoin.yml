@@ -1823,10 +1823,39 @@ Builds:
       - $$flutter$$/bin/flutter build apk
     ndk: r28c
 
+  - versionName: 1.4.10
+    versionCode: 163
+    commit: 4259f75a8e39264e719aa2ea23671483396f7ed3
+    sudo:
+      - apt-get update
+      - apt-get install -y rustup gcc libc-dev
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@3.50.3
+    rm:
+      - ios
+      - test_driver
+    prebuild:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter packages pub get --enforce-lockfile
+      - export CARGO_HOME="$HOME/.cargo"
+      - rustup default 1.87.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter pub run flutter_launcher_icons:main -f fdroid_flutter_launcher_icons.yaml
+      - $$flutter$$/bin/flutter pub run flutter_native_splash:create
+      - $$flutter$$/bin/flutter packages pub run build_runner build --delete-conflicting-outputs
+      - $$flutter$$/bin/flutter build apk
+    ndk: r28c
+
 MaintainerNotes: Ignore local maven repo for flutter_background_fetch.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.4.9
-CurrentVersionCode: 162
+CurrentVersion: 1.4.10
+CurrentVersionCode: 163
