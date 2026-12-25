@@ -1,0 +1,315 @@
+Categories:
+  - AI Chat
+  - Connectivity
+  - Development
+License: Apache-2.0
+AuthorName: Mohamed Boudra
+AuthorWebSite: https://moboudra.com
+WebSite: https://paseo.sh
+SourceCode: https://github.com/getpaseo/paseo
+IssueTracker: https://github.com/getpaseo/paseo/issues
+Changelog: https://paseo.sh/changelog
+Donate: https://paseo.sh/sponsor
+OpenCollective: paseo-ai
+
+AutoName: Paseo
+
+RepoType: git
+Repo: https://github.com/getpaseo/paseo.git
+
+Builds:
+  - versionName: 0.22.4
+    versionCode: 220041
+    commit: c0accf5796c054f3c5a7efb20db2e85ea9af049e
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y xz-utils lbzip2 ninja-build
+      - apt-get install -y -t forky npm
+      - npm --global install yarn
+    init:
+      - PASEO_FDROID_BUILD=1 npm install --allow-remote=all
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i '/jvmTarget\|JavaVersion/s/17/21/' node_modules/react-native-worklets/android/build.gradle.kts
+        node_modules/react-native-reanimated/android/build.gradle.kts
+      - npm run build:app-deps
+    output: packages/app/android/app/build/outputs/apk/release/app-release.apk
+    srclibs:
+      - react-native-skia@v2.6.2
+    rm:
+      - node_modules/react-native-skia-android
+      - packages/react-native-enriched-markdown/desktop/Cargo.toml
+    prebuild:
+      - cd packages/app
+      - export skiaVersion=$(sed -n -E 's|.*"@shopify/react-native-skia":\s"(.*)".*|\1|p'
+        package.json)
+      - '[[ $skiaVersion ]]'
+      - git -C $$react-native-skia$$ checkout -f "v$skiaVersion"
+      - git -C $$react-native-skia$$ submodule update --init --recursive
+      - PASEO_FDROID_BUILD=1 npx expo prebuild -p android --clean
+      - cd $$react-native-skia$$
+      - yarn install
+      - pushd externals/skia
+      - python3 tools/git-sync-deps
+      - popd
+      - pushd externals/depot_tools
+      - ./update_depot_tools
+    scanignore:
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/@mattermost/react-native-paste-input/android/build.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/react-native-edge-to-edge/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native/ReactAndroid/publish.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/react-native-webview/android/build.gradle
+      - packages/app/node_modules/react-native-keyboard-controller/android/build.gradle
+      - packages/app/node_modules/react-native-screens/android/build.gradle
+      - packages/app/node_modules/react-native-svg/android/build.gradle
+      - packages/expo-two-way-audio/node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+    scandelete:
+      - node_modules
+      - packages/app/node_modules
+      - packages/server/node_modules
+      - packages/website/node_modules
+    build:
+      - pushd $$react-native-skia$$
+      - cd packages/skia
+      - export ANDROID_NDK=$$NDK$$
+      - yarn build-skia android-arm
+      - popd
+      - mkdir -p packages/app/node_modules/@shopify/react-native-skia/libs
+      - mv $$react-native-skia$$/packages/skia/libs/android packages/app/node_modules/@shopify/react-native-skia/libs/android
+      - cd packages/app/android
+      - PASEO_FDROID_BUILD=1 gradle :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a
+        --no-daemon --parallel --max-workers=2 -x lintVitalRelease -Dorg.gradle.jvmargs="-Xmx3072m
+        -XX:MaxMetaspaceSize=1024m"
+    ndk: 27.1.12297006
+
+  - versionName: 0.22.4
+    versionCode: 220042
+    commit: c0accf5796c054f3c5a7efb20db2e85ea9af049e
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y xz-utils lbzip2 ninja-build
+      - apt-get install -y -t forky npm
+      - npm --global install yarn
+    init:
+      - PASEO_FDROID_BUILD=1 npm install --allow-remote=all
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i '/jvmTarget\|JavaVersion/s/17/21/' node_modules/react-native-worklets/android/build.gradle.kts
+        node_modules/react-native-reanimated/android/build.gradle.kts
+      - npm run build:app-deps
+    output: packages/app/android/app/build/outputs/apk/release/app-release.apk
+    srclibs:
+      - react-native-skia@v2.6.2
+    rm:
+      - node_modules/react-native-skia-android
+      - packages/react-native-enriched-markdown/desktop/Cargo.toml
+    prebuild:
+      - cd packages/app
+      - export skiaVersion=$(sed -n -E 's|.*"@shopify/react-native-skia":\s"(.*)".*|\1|p'
+        package.json)
+      - '[[ $skiaVersion ]]'
+      - git -C $$react-native-skia$$ checkout -f "v$skiaVersion"
+      - git -C $$react-native-skia$$ submodule update --init --recursive
+      - PASEO_FDROID_BUILD=1 npx expo prebuild -p android --clean
+      - cd $$react-native-skia$$
+      - yarn install
+      - pushd externals/skia
+      - python3 tools/git-sync-deps
+      - popd
+      - pushd externals/depot_tools
+      - ./update_depot_tools
+    scanignore:
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/@mattermost/react-native-paste-input/android/build.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/react-native-edge-to-edge/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native/ReactAndroid/publish.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/react-native-webview/android/build.gradle
+      - packages/app/node_modules/react-native-keyboard-controller/android/build.gradle
+      - packages/app/node_modules/react-native-screens/android/build.gradle
+      - packages/app/node_modules/react-native-svg/android/build.gradle
+      - packages/expo-two-way-audio/node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+    scandelete:
+      - node_modules
+      - packages/app/node_modules
+      - packages/server/node_modules
+      - packages/website/node_modules
+    build:
+      - pushd $$react-native-skia$$
+      - cd packages/skia
+      - export ANDROID_NDK=$$NDK$$
+      - yarn build-skia android-arm64
+      - popd
+      - mkdir -p packages/app/node_modules/@shopify/react-native-skia/libs
+      - mv $$react-native-skia$$/packages/skia/libs/android packages/app/node_modules/@shopify/react-native-skia/libs/android
+      - cd packages/app/android
+      - PASEO_FDROID_BUILD=1 gradle :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+        --no-daemon --parallel --max-workers=2 -x lintVitalRelease -Dorg.gradle.jvmargs="-Xmx3072m
+        -XX:MaxMetaspaceSize=1024m"
+    ndk: 27.1.12297006
+
+  - versionName: 0.22.4
+    versionCode: 220043
+    commit: c0accf5796c054f3c5a7efb20db2e85ea9af049e
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y xz-utils lbzip2 ninja-build
+      - apt-get install -y -t forky npm
+      - npm --global install yarn
+    init:
+      - PASEO_FDROID_BUILD=1 npm install --allow-remote=all
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i '/jvmTarget\|JavaVersion/s/17/21/' node_modules/react-native-worklets/android/build.gradle.kts
+        node_modules/react-native-reanimated/android/build.gradle.kts
+      - npm run build:app-deps
+    output: packages/app/android/app/build/outputs/apk/release/app-release.apk
+    srclibs:
+      - react-native-skia@v2.6.2
+    rm:
+      - node_modules/react-native-skia-android
+      - packages/react-native-enriched-markdown/desktop/Cargo.toml
+    prebuild:
+      - cd packages/app
+      - export skiaVersion=$(sed -n -E 's|.*"@shopify/react-native-skia":\s"(.*)".*|\1|p'
+        package.json)
+      - '[[ $skiaVersion ]]'
+      - git -C $$react-native-skia$$ checkout -f "v$skiaVersion"
+      - git -C $$react-native-skia$$ submodule update --init --recursive
+      - PASEO_FDROID_BUILD=1 npx expo prebuild -p android --clean
+      - cd $$react-native-skia$$
+      - yarn install
+      - pushd externals/skia
+      - python3 tools/git-sync-deps
+      - popd
+      - pushd externals/depot_tools
+      - ./update_depot_tools
+    scanignore:
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/@mattermost/react-native-paste-input/android/build.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/react-native-edge-to-edge/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native/ReactAndroid/publish.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/react-native-webview/android/build.gradle
+      - packages/app/node_modules/react-native-keyboard-controller/android/build.gradle
+      - packages/app/node_modules/react-native-screens/android/build.gradle
+      - packages/app/node_modules/react-native-svg/android/build.gradle
+      - packages/expo-two-way-audio/node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+    scandelete:
+      - node_modules
+      - packages/app/node_modules
+      - packages/server/node_modules
+      - packages/website/node_modules
+    build:
+      - pushd $$react-native-skia$$
+      - cd packages/skia
+      - export ANDROID_NDK=$$NDK$$
+      - yarn build-skia android-x86
+      - popd
+      - mkdir -p packages/app/node_modules/@shopify/react-native-skia/libs
+      - mv $$react-native-skia$$/packages/skia/libs/android packages/app/node_modules/@shopify/react-native-skia/libs/android
+      - cd packages/app/android
+      - PASEO_FDROID_BUILD=1 gradle :app:assembleRelease -PreactNativeArchitectures=x86
+        --no-daemon --parallel --max-workers=2 -x lintVitalRelease -Dorg.gradle.jvmargs="-Xmx3072m
+        -XX:MaxMetaspaceSize=1024m"
+    ndk: 27.1.12297006
+
+  - versionName: 0.22.4
+    versionCode: 220044
+    commit: c0accf5796c054f3c5a7efb20db2e85ea9af049e
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y xz-utils lbzip2 ninja-build
+      - apt-get install -y -t forky npm
+      - npm --global install yarn
+    init:
+      - PASEO_FDROID_BUILD=1 npm install --allow-remote=all
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i '/jvmTarget\|JavaVersion/s/17/21/' node_modules/react-native-worklets/android/build.gradle.kts
+        node_modules/react-native-reanimated/android/build.gradle.kts
+      - npm run build:app-deps
+    output: packages/app/android/app/build/outputs/apk/release/app-release.apk
+    srclibs:
+      - react-native-skia@v2.6.2
+    rm:
+      - node_modules/react-native-skia-android
+      - packages/react-native-enriched-markdown/desktop/Cargo.toml
+    prebuild:
+      - cd packages/app
+      - export skiaVersion=$(sed -n -E 's|.*"@shopify/react-native-skia":\s"(.*)".*|\1|p'
+        package.json)
+      - '[[ $skiaVersion ]]'
+      - git -C $$react-native-skia$$ checkout -f "v$skiaVersion"
+      - git -C $$react-native-skia$$ submodule update --init --recursive
+      - PASEO_FDROID_BUILD=1 npx expo prebuild -p android --clean
+      - cd $$react-native-skia$$
+      - yarn install
+      - pushd externals/skia
+      - python3 tools/git-sync-deps
+      - popd
+      - pushd externals/depot_tools
+      - ./update_depot_tools
+    scanignore:
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/@mattermost/react-native-paste-input/android/build.gradle
+      - node_modules/@react-native-async-storage/async-storage/android/build.gradle
+      - node_modules/react-native-edge-to-edge/android/build.gradle
+      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
+      - node_modules/react-native/ReactAndroid/publish.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-screens/android/build.gradle
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/react-native-webview/android/build.gradle
+      - packages/app/node_modules/react-native-keyboard-controller/android/build.gradle
+      - packages/app/node_modules/react-native-screens/android/build.gradle
+      - packages/app/node_modules/react-native-svg/android/build.gradle
+      - packages/expo-two-way-audio/node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+    scandelete:
+      - node_modules
+      - packages/app/node_modules
+      - packages/server/node_modules
+      - packages/website/node_modules
+    build:
+      - pushd $$react-native-skia$$
+      - cd packages/skia
+      - export ANDROID_NDK=$$NDK$$
+      - yarn build-skia android-x64
+      - popd
+      - mkdir -p packages/app/node_modules/@shopify/react-native-skia/libs
+      - mv $$react-native-skia$$/packages/skia/libs/android packages/app/node_modules/@shopify/react-native-skia/libs/android
+      - cd packages/app/android
+      - PASEO_FDROID_BUILD=1 gradle :app:assembleRelease -PreactNativeArchitectures=x86_64
+        --no-daemon --parallel --max-workers=2 -x lintVitalRelease -Dorg.gradle.jvmargs="-Xmx3072m
+        -XX:MaxMetaspaceSize=1024m"
+    ndk: 27.1.12297006
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: HTTP
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+  - 10 * %c + 4
+UpdateCheckData: 
+  https://paseo.sh/android-version.txt|(\d+)|https://github.com/getpaseo/paseo/releases/latest|releases/tag/v(\d+\.\d+\.\d+)
+CurrentVersion: 0.22.4
+CurrentVersionCode: 220044
