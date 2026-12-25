@@ -1,0 +1,119 @@
+Categories:
+  - Calendar & Agenda
+License: AGPL-3.0-only
+AuthorName: Arun
+AuthorEmail: ardprojectmail@gmail.com
+AuthorWebSite: https://github.com/1arunjyoti
+WebSite: https://tithiapp.netlify.app
+SourceCode: https://github.com/1arunjyoti/Tithi-App
+IssueTracker: https://github.com/1arunjyoti/Tithi-App/issues
+Changelog: https://github.com/1arunjyoti/Tithi-App/releases
+
+AutoName: Tithi
+
+RepoType: git
+Repo: https://github.com/1arunjyoti/Tithi-App.git
+
+Builds:
+  - versionName: 0.9.36
+    versionCode: 622
+    commit: 0657f57f674bac8493981d0bd371c3800a7bf015
+    sudo:
+      - mkdir -p /home/runner/work/Tithi-App
+      - chown -R vagrant /home/runner
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    binary: 
+      https://github.com/1arunjyoti/Tithi-App/releases/download/v0.9.36+62/tithi-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - windows
+      - packages/jyotish/jyotish-js
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:[[:space:]]*'?([0-9.]+)'?.*/\1/p"
+        .github/workflows/ci.yml | head -1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f -B stable $flutterVersion
+      - rm -f $$flutter$$/bin/cache/flutter.version.json
+      - export repo=/home/runner/work/Tithi-App/Tithi-App
+      - cd ..
+      - mv app.tithi.pro $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - bash tool/fdroid/patch_pub_cache_repro.sh $PUB_CACHE
+      - popd
+      - mv $repo app.tithi.pro
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/runner/work/Tithi-App/Tithi-App
+      - cd ..
+      - mv app.tithi.pro $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - FDROID_BUILD=true $$flutter$$/bin/flutter build apk --release --no-pub --split-per-abi
+        --target-platform="android-arm64"
+      - popd
+      - mv $repo app.tithi.pro
+
+  - versionName: 0.9.36
+    versionCode: 623
+    commit: 0657f57f674bac8493981d0bd371c3800a7bf015
+    sudo:
+      - mkdir -p /home/runner/work/Tithi-App
+      - chown -R vagrant /home/runner
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    binary: 
+      https://github.com/1arunjyoti/Tithi-App/releases/download/v0.9.36+62/tithi-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - windows
+      - packages/jyotish/jyotish-js
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:[[:space:]]*'?([0-9.]+)'?.*/\1/p"
+        .github/workflows/ci.yml | head -1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f -B stable $flutterVersion
+      - rm -f $$flutter$$/bin/cache/flutter.version.json
+      - export repo=/home/runner/work/Tithi-App/Tithi-App
+      - cd ..
+      - mv app.tithi.pro $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - bash tool/fdroid/patch_pub_cache_repro.sh $PUB_CACHE
+      - popd
+      - mv $repo app.tithi.pro
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/runner/work/Tithi-App/Tithi-App
+      - cd ..
+      - mv app.tithi.pro $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - FDROID_BUILD=true $$flutter$$/bin/flutter build apk --release --no-pub --split-per-abi
+        --target-platform="android-x64"
+      - popd
+      - mv $repo app.tithi.pro
+
+AllowedAPKSigningKeys: ed9bbe89c927cfe735f02a4cb1eba34d38cb43b63740629c8ae78d5d6a916080
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags
+VercodeOperation:
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 0.9.36
+CurrentVersionCode: 623
