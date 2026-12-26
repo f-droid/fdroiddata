@@ -225,8 +225,33 @@ Builds:
       - npm run update_version
       - cordova build android --release -- --packageType=apk
 
+  - versionName: 1.16.0
+    versionCode: 11600
+    commit: a4e876802dedf5c992e1982f65c8e53daef50041
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+      - npm install -g cordova
+    output: platforms/android/app/build/outputs/apk/release/app-release-unsigned.apk
+    prebuild:
+      - sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - cordova platform add android
+      - npm install  --build-from-source
+      - cd mathjs
+      - npm install  --build-from-source
+    scandelete:
+      - node_modules
+    build:
+      - cd mathjs
+      - npm run build
+      - cd ..
+      - mv mathjs/lib/browser/math.js www/js/math.js
+      - npm run update_version
+      - cordova build android --release -- --packageType=apk
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags .*\.0$
 UpdateCheckData: package.json|"versionCode":\s(\d+),|.|"version":\s"([\d.]+)"
-CurrentVersion: 1.15.0
-CurrentVersionCode: 11500
+CurrentVersion: 1.16.0
+CurrentVersionCode: 11600
