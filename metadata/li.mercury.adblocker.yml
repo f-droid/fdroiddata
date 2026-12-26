@@ -1,0 +1,46 @@
+Categories:
+  - Firewall
+  - Security
+  - VPN & Proxy
+License: GPL-3.0-only
+AuthorName: Mercury Li
+SourceCode: https://github.com/lihenggui/ADBlocker
+IssueTracker: https://github.com/lihenggui/ADBlocker/issues
+Changelog: https://github.com/lihenggui/ADBlocker/releases
+
+AutoName: ADBlocker
+
+RepoType: git
+Repo: https://github.com/lihenggui/ADBlocker.git
+Binaries: https://github.com/lihenggui/ADBlocker/releases/download/v%v/adblocker-v%v.apk
+
+Builds:
+  - versionName: 0.1.13
+    versionCode: 14
+    commit: 148e19f79a1a4d832a93f49f7be2c35fa91f42e0
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc libc-dev rustup
+    gradle:
+      - yes
+    rm:
+      - fuzz/seeds
+      - testdata/quic/aioquic-v2-initial.bin
+    prebuild:
+      - sed -i -e '/signingConfig = /d' build.gradle.kts
+      - rust="$(awk -F'"' '/^channel/ {print $2}' ../../rust-toolchain.toml)"
+      - rustup toolchain install "$rust" --profile minimal
+      - rustup target add --toolchain "$rust" aarch64-linux-android x86_64-linux-android
+    build:
+      - cd ../..
+      - ANDROID_NDK_HOME=$$NDK$$ ADBLOCKER_NATIVE_ONLY=1 ./scripts/build.sh --locked
+    ndk: 29.0.14206865
+
+AllowedAPKSigningKeys: eaf493477abe47f3ffefed83c605087a4ecff906ae56d42e724b0c301f00bf1d
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: module/module.prop|versionCode=(\d+)|.|version=v(.+)
+CurrentVersion: 0.1.13
+CurrentVersionCode: 14
