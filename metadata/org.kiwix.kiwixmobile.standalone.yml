@@ -32,10 +32,25 @@ Builds:
     build: gradle assembleStandalone
     ndk: 27.3.13750724
 
+  - versionName: 4.1.0
+    versionCode: 7231992
+    commit: ec5c4f58221dbd61f857e4eec963f81a3e46f1eb
+    subdir: app
+    output: build/outputs/apk/standalone/app-standalone-unsigned.apk
+    rm:
+      - contrib/move-string-resource
+    prebuild:
+      - sed -i -e '/create("releaseSigningConfig")/,+5d' -e '/releaseSigningConfig/d'
+        -e '/output.versionCode.set/d' ../buildSrc/src/main/kotlin/plugin/AppConfigurer.kt
+      - sed -i -e 's/versionCode = .*/versionCode = $$VERCODE$$/' build.gradle.kts
+      - sed -i -e 's/"VERSION_CODE", .*)/"VERSION_CODE", "$$VERCODE$$")/' ../core/build.gradle.kts
+    build: gradle assembleStandalone
+    ndk: 27.3.13750724
+
 AllowedAPKSigningKeys: 6dfbfc62e16587a78aa2d9585ae9bb7f6973c2bf84034b7b90101a401409f5aa
 
 AutoUpdateMode: Version %v
 UpdateCheckMode: HTTP
 UpdateCheckData: https://download.kiwix.org/release/kiwix-android/VERSION_INFO|\n([0-9]+)|.|(.*)
-CurrentVersion: 4.0.1
-CurrentVersionCode: 7231955
+CurrentVersion: 4.1.0
+CurrentVersionCode: 7231992
