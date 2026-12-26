@@ -1,0 +1,52 @@
+Categories:
+  - App Manager
+  - System
+License: GPL-3.0-only
+AuthorName: Nguyen Quang Minh (NQM)
+AuthorEmail: nguyenquangminh570@gmail.com
+WebSite: https://antisplit.pwhs.app/
+SourceCode: https://github.com/pass-with-high-score/universal-antisplit
+IssueTracker: https://github.com/pass-with-high-score/universal-antisplit/issues
+Changelog: https://github.com/pass-with-high-score/universal-antisplit/releases
+Donate: https://github.com/sponsors/pass-with-high-score
+
+AutoName: Universal Anti-Split
+
+RepoType: git
+Repo: https://github.com/pass-with-high-score/universal-antisplit.git
+Binaries: 
+  https://github.com/pass-with-high-score/universal-antisplit/releases/download/v%v/UniversalAntiSplit-v%v-universal.apk
+
+Builds:
+  - versionName: 1.1.4
+    versionCode: 7
+    commit: fe9a20a69164427c700a5285b7419a3f439265d1
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential rustup
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-universal-release-unsigned.apk
+    rm:
+      - rust-antisplit/jniLibs
+    build:
+      - export CARGO_HOME="$HOME/.cargo"
+      - export PATH="$CARGO_HOME/bin:$PATH"
+      - rustup default 1.86.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - cargo install cargo-ndk@4.1.2 --locked
+      - cd ../rust-antisplit
+      - export RUSTFLAGS="--remap-path-prefix $(pwd)=/c --remap-path-prefix $CARGO_HOME=/cargo
+        -C link-arg=-Wl,--build-id=none"
+      - ANDROID_NDK_HOME=$$NDK$$ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o
+        jniLibs build --release --locked
+    ndk: r27c
+
+AllowedAPKSigningKeys: 05dcb781679c748c2d47a0514db4c26b0f655bfd1bae1fb254dd66bf29e03e03
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: app/build.gradle.kts|versionCode\s=\s(\d+)|.|versionName\s=\s"([\d.]+)"
+CurrentVersion: 1.1.4
+CurrentVersionCode: 7
