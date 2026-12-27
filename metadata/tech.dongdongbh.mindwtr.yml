@@ -1185,6 +1185,35 @@ Builds:
       - ESBUILD_BINARY_PATH=$$esbuild$$/esbuild SKIP_NPM_CI=1 bash scripts/build-foss-apk.sh
     ndk: r27b
 
+  - versionName: 1.4.1
+    versionCode: 181
+    commit: fd5c8ac24b463e1991ced1f7ae84d44a4e3b111d
+    subdir: apps/android-native
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc libc6-dev golang-go make
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky npm
+    output: android/app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk
+    srclibs:
+      - esbuild@v0.25.12
+    rm:
+      - apps/mobile/modules/play-store-updates
+      - apps/mobile/modules/gmail-authorization/android/build.gradle
+      - apps/desktop
+      - apps/mcp-server
+      - apps/cloud
+    prebuild: npm ci --prefix build-tools --ignore-scripts --no-audit --no-fund
+    scandelete:
+      - apps/ios-native
+      - apps/android-native/build-tools/node_modules/@esbuild/linux-x64/bin/esbuild
+    build:
+      - git -C $$esbuild$$ checkout -f "v$(node -p "require('./build-tools/node_modules/esbuild/package.json').version")"
+      - make -C $$esbuild$$ esbuild
+      - ESBUILD_BINARY_PATH=$$esbuild$$/esbuild SKIP_NPM_CI=1 bash scripts/build-foss-apk.sh
+    ndk: r27b
+
 MaintainerNotes: |-
   Upstream ships F-Droid-compatible localized metadata in metadata/<locale>/.
 
@@ -1215,5 +1244,5 @@ MaintainerNotes: |-
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$
 UpdateCheckData: apps/android-native/version.properties|versionCode=(\d+)|.|versionName=([\d.]+)
-CurrentVersion: 1.4.0
-CurrentVersionCode: 179
+CurrentVersion: 1.4.1
+CurrentVersionCode: 181
