@@ -1,0 +1,75 @@
+AntiFeatures:
+  NonFreeAssets:
+    en-US: The "Hey Ari" wake word models are licensed for non-commercial use only.
+      The optional Gemma 3 assistant model has usage restrictions.
+  NonFreeNet:
+    en-US: Most speech and assistant models are downloaded from Hugging Face. Cloud
+      assistants such as ChatGPT can be added with your own API key.
+Categories:
+  - AI Chat
+  - Speech Recognizer
+License: GPL-3.0-only
+AuthorName: Keith Vassallo
+AuthorEmail: hey@heyari.dev
+WebSite: https://heyari.dev
+SourceCode: https://github.com/ari-digital-assistant/ari-android
+IssueTracker: https://github.com/ari-digital-assistant/ari-android/issues
+Changelog: https://github.com/ari-digital-assistant/ari-android/blob/HEAD/CHANGELOG.md
+
+AutoName: Ari
+
+RepoType: git
+Repo: https://github.com/ari-digital-assistant/ari-android
+
+Builds:
+  - versionName: 1.0.1
+    versionCode: 141
+    commit: 9e278ed1a21372f5fda9759a9b611c607ef25599
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake make g++ rustup
+    gradle:
+      - fdroid
+    binary: 
+      https://github.com/ari-digital-assistant/ari-android/releases/download/v%v/ari-%v-fdroid-arm64-v8a.apk
+    prebuild:
+      - rustup default 1.98.1
+      - rustup target add aarch64-linux-android
+      - sed -i -e '/foojay/d' ../settings.gradle.kts
+      - sed -i -e 's|\.\./\.\./ari-engine|../ari-engine|' -e '/versionCode = /s/=
+        .*/= $$VERCODE$$/' -e '/abiFilters/s/listOf.*/listOf("arm64-v8a")/' -e '/targets
+        = /s/listOf.*/listOf("arm64")/' build.gradle.kts
+    ndk: 28.0.13004108
+
+  - versionName: 1.0.1
+    versionCode: 142
+    commit: 9e278ed1a21372f5fda9759a9b611c607ef25599
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake make g++ rustup
+    gradle:
+      - fdroid
+    binary: 
+      https://github.com/ari-digital-assistant/ari-android/releases/download/v%v/ari-%v-fdroid-x86_64.apk
+    prebuild:
+      - rustup default 1.98.1
+      - rustup target add x86_64-linux-android
+      - sed -i -e '/foojay/d' ../settings.gradle.kts
+      - sed -i -e 's|\.\./\.\./ari-engine|../ari-engine|' -e '/versionCode = /s/=
+        .*/= $$VERCODE$$/' -e '/abiFilters/s/listOf.*/listOf("x86_64")/' -e '/targets
+        = /s/listOf.*/listOf("x86_64")/' build.gradle.kts
+    ndk: 28.0.13004108
+
+AllowedAPKSigningKeys: 17398477cda8126ddb3d38826365c22f2b319031f6f5320f4e39682b5fa7e346
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+CurrentVersion: 1.0.1
+CurrentVersionCode: 142
