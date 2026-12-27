@@ -1,0 +1,50 @@
+Categories:
+  - VPN & Proxy
+License: AGPL-3.0-only
+AuthorName: The Veil Foundation
+WebSite: https://github.com/The-Veil-Foundation/veil-android
+SourceCode: https://github.com/The-Veil-Foundation/veil-android
+IssueTracker: https://github.com/The-Veil-Foundation/veil-android/issues
+Changelog: https://github.com/The-Veil-Foundation/veil-android/blob/HEAD/CHANGELOG.md
+
+AutoName: Veil
+
+RepoType: git
+Repo: https://github.com/The-Veil-Foundation/veil-android.git
+Binaries: 
+  https://github.com/The-Veil-Foundation/veil-android/releases/download/v%v/veil-%v-fdroid-universal.apk
+
+Builds:
+  - versionName: 0.5.3
+    versionCode: 50399
+    commit: 82b20c65556dc2b31d0dd3280f2b8bcb1bed770e
+    subdir: composeApp
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential rustup
+    gradle:
+      - yes
+    prebuild:
+      - pushd ..
+      - rustup show active-toolchain
+      - popd
+      - rm -rf ../veil-core/fuzz
+      - pushd ../veil-core
+      - cargo fetch --locked
+      - popd
+    build:
+      - export ANDROID_NDK_HOME="$$NDK$$"
+      - bash ../Scripts/build-veil-core-repro.sh ../veil-core build/generated/veilJniLibs
+        armeabi-v7a,arm64-v8a,x86_64
+    ndk: 30.0.16248370
+    gradleprops:
+      - fdroid
+      - skipFetchVeilCore
+
+AllowedAPKSigningKeys: 1e53379a60583d7ed3ff308357462ff0118f4b615592870a4d41f6ade84cf859
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 0.5.3
+CurrentVersionCode: 50399
