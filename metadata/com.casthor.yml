@@ -1,0 +1,40 @@
+Categories:
+  - Multimedia
+  - Security
+License: GPL-3.0-or-later
+AuthorName: washaka81
+SourceCode: https://github.com/washaka81/CasThor-RTSP
+IssueTracker: https://github.com/washaka81/CasThor-RTSP/issues
+Changelog: https://github.com/washaka81/CasThor-RTSP/releases
+
+AutoName: CasThor RTSP
+
+RepoType: git
+Repo: https://github.com/washaka81/CasThor-RTSP.git
+
+Builds:
+  - versionName: 1.0.4
+    versionCode: 8
+    commit: 8fcf8569e839120acc4e0a6f301a932942bd3573
+    subdir: app
+    gradle:
+      - yes
+    srclibs:
+      - RootEncoder@2.7.2
+      - RTSP-Server@1.4.1
+    prebuild:
+      - patch -p1 -d $$RootEncoder$$ < ../fdroid/patches/rootencoder.patch
+      - patch -p1 -d $$RTSP-Server$$ < ../fdroid/patches/rtsp-server.patch
+      - pushd $$RootEncoder$$
+      - gradle :library:publishToMavenLocal :encoder:publishToMavenLocal :rtmp:publishToMavenLocal
+        :rtsp:publishToMavenLocal :srt:publishToMavenLocal :udp:publishToMavenLocal
+        :common:publishToMavenLocal
+      - popd
+      - pushd $$RTSP-Server$$
+      - gradle :rtspserver:publishToMavenLocal
+      - popd
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.4
+CurrentVersionCode: 8
