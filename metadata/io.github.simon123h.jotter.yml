@@ -1,0 +1,37 @@
+Categories:
+  - Task
+License: Apache-2.0
+AuthorName: simon123h
+SourceCode: https://github.com/simon123h/Jotter
+IssueTracker: https://github.com/simon123h/Jotter/issues
+
+AutoName: Jotter
+
+RepoType: git
+Repo: https://github.com/simon123h/Jotter.git
+
+Builds:
+  - versionName: 7.3.3
+    versionCode: 70303
+    commit: 7187e26277c858bc254199f795e3f28db592c112
+    subdir: apps/mobile/android/app
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+    gradle:
+      - yes
+    prebuild:
+      - pushd ../../../../packages/vault-format
+      - npm ci
+      - popd
+      - pushd ../..
+      - npm ci
+      - npm run cap:sync
+      - rm -rf node_modules/@one-ini/wasm node_modules/@capacitor/cli/assets node_modules/@tailwindcss/oxide-wasm32-wasi
+      - popd
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 7.3.3
+CurrentVersionCode: 70303
