@@ -1,0 +1,47 @@
+Categories:
+  - Browser
+License: GPL-3.0-only
+AuthorName: jestk
+WebSite: https://prostobrowser.com
+SourceCode: https://github.com/Supscott/Prosto
+IssueTracker: https://github.com/Supscott/Prosto/issues
+Changelog: https://github.com/Supscott/Prosto/releases
+Donate: https://ko-fi.com/jestk
+
+AutoName: Prosto
+
+RepoType: git
+Repo: https://github.com/Supscott/Prosto.git
+Binaries: https://github.com/Supscott/Prosto/releases/download/v%v/prosto.apk
+
+Builds:
+  - versionName: 0.22.0
+    versionCode: 28
+    commit: 0a3f24fa414ebdb9b0604c876d3b6b4229b9cfc7
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y rustup gcc libc-dev
+    gradle:
+      - yes
+    rm:
+      - app/src/main/jniLibs
+    prebuild:
+      - sed -i -e '/foojay/d' ../settings.gradle.kts
+      - rustup default 1.97.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - cargo install cargo-ndk@4.1.2 --locked
+    build:
+      - cd ../native/adblock-jni
+      - export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 --remap-path-prefix=$HOME=~
+        --remap-path-prefix=$(realpath ../..)=/prosto"
+      - cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 26 -o ../../app/src/main/jniLibs
+        build --release --locked
+    ndk: 28.2.13676358
+
+AllowedAPKSigningKeys: d4ecfbd566cab4fb27dc6b1f4431f97549366781e394fa175157c53da39c89d4
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 0.22.0
+CurrentVersionCode: 28
