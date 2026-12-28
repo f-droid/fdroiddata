@@ -1,16 +1,16 @@
 AntiFeatures:
   NonFreeNet:
-    en-US: Speech recognition, and the optional text post-processing, are sent to
-      a cloud API that the user configures (Groq, OpenAI, Mistral, Anthropic, or any
-      OpenAI-compatible endpoint) using the user's own API key. The app ships no speech
-      engine of its own.
+    en-US: Optional speech and text services can send recordings or text to a non-free
+      provider you choose. On-device dictation uses a speech model you download or
+      import on supported devices.
 Categories:
   - Clipboard
   - Keyboard & IME
   - Speech Recognizer
-License: MIT
+License: GPL-3.0-only
 AuthorName: rustemar
 AuthorEmail: hukutu4.eth@gmail.com
+WebSite: https://voice.rustemar.dev/
 SourceCode: https://github.com/rustemar/voice-keyboard
 IssueTracker: https://github.com/rustemar/voice-keyboard/issues
 Changelog: https://github.com/rustemar/voice-keyboard/releases
@@ -436,9 +436,40 @@ Builds:
       - speechRuntimeToolsDir=/tmp/voice-keyboard-onnxruntime-tools
       - speechRuntimeJobs=2
 
+  - versionName: 2.0.0
+    versionCode: 93
+    commit: 75e708e14f27f82fc4568132baeb7dbb31220a74
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential curl patch python3-venv rustup
+    gradle:
+      - yes
+    prebuild: printf '\nspeechRuntimeNdk=%s\n' "$$NDK$$" >> ../gradle.properties
+    build:
+      - export ANDROID_HOME="$$SDK$$" ARM64_ONLY=true JOBS=3 RUSTUP_TOOLCHAIN=1.101.0
+      - rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-linux-android
+        --no-self-update
+      - tools=/tmp/voice-keyboard-onnxruntime-tools
+      - python3 ../tools/onnxruntime/build.py prepare --work-dir ../external/onnxruntime
+        --tools-dir "$tools" --model src/main/assets/silero_vad.ort
+      - PATH=$(PYTHONPATH=../tools/onnxruntime python3 -B -c 'import argparse, build,
+        pathlib, sys; args = argparse.Namespace(tools_dir=pathlib.Path(sys.argv[1]));
+        print(build.tools_environment(args, build.read_lock())[1]["PATH"])' "$tools")
+      - bash ../tools/local-asr/build.sh
+      - bash ../tools/local-asr/tinyasr/build.sh
+    ndk: 29.0.14206865
+    preassemble:
+      - buildSpeechRuntime
+    gradleprops:
+      - speechRuntimeAar=build/onnxruntime/onnxruntime-reduced.aar
+      - speechRuntimeWorkDir=external/onnxruntime
+      - speechRuntimeToolsDir=/tmp/voice-keyboard-onnxruntime-tools
+      - speechRuntimeJobs=3
+
 AllowedAPKSigningKeys: 59799188ebba74894b1b41928a3a8456221461d12f80899784dba7579ba7a988
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 1.21.0
-CurrentVersionCode: 92
+CurrentVersion: 2.0.0
+CurrentVersionCode: 93
