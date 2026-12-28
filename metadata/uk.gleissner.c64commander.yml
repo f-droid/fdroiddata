@@ -1,0 +1,80 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: The optional Online Archive search depends on CommoServe, a third-party
+      network service. It is contacted only when the user searches or browses it.
+Categories:
+  - Local Media Player
+  - Remote Controller
+License: GPL-3.0-or-later
+AuthorName: Christian Gleissner
+SourceCode: https://github.com/chrisgleissner/c64commander
+IssueTracker: https://github.com/chrisgleissner/c64commander/issues
+Changelog: https://github.com/chrisgleissner/c64commander/releases
+
+AutoName: C64 Commander
+
+RepoType: git
+Repo: https://github.com/chrisgleissner/c64commander.git
+Binaries: 
+  https://github.com/chrisgleissner/c64commander/releases/download/%v/c64commander-%v-android.apk
+
+Builds:
+  - versionName: 1.3.2
+    versionCode: 5093
+    commit: 0d6c843b144dd4895c9ae40250d4789612d8dab8
+    subdir: android/app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y emscripten=3.1.69+dfsg-3 autoconf automake libtool make
+        pkg-config xz-utils xa65 rsync golang-go
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+    gradle:
+      - yes
+    srclibs:
+      - esbuild@v0.25.0
+    prebuild:
+      - echo "appVersionName=$$VERSION$$" >> ../local.properties
+      - echo "appVersionCode=$$VERCODE$$" >> ../local.properties
+      - rm src/main/assets/demo-stream/font8x8.bin
+      - cd ../..
+      - sed -i -e 's/npm run variant:generate && //' package.json
+      - npm ci --ignore-scripts
+      - npx patch-package
+    scanignore:
+      - node_modules/@capacitor/cli/assets/capacitor-cordova-android-plugins.tar.gz
+      - src/lib/romDependency/data
+    scandelete:
+      - third_party/libsidplayfp-wasm/dist
+      - third_party/libsidplayfp-wasm/third_party/libsidplayfp/src/builders/usbsid-builder/driver
+      - node_modules
+      - tests/fixtures
+    build:
+      - pushd $$esbuild$$
+      - go build ./cmd/esbuild
+      - popd
+      - export ESBUILD_BINARY_PATH=$$esbuild$$/esbuild
+      - pushd ../../third_party/libsidplayfp-wasm
+      - LIBSIDPLAYFP_WASM_DIST_DIR=$PWD/rebuilt bash scripts/build-host.sh
+      - popd
+      - cd ../..
+      - for f in libsidplayfp.js libsidplayfp.wasm sidlite/libsidplayfp.js sidlite/libsidplayfp.wasm;
+        do cp third_party/libsidplayfp-wasm/rebuilt/$f node_modules/libsidplayfp-wasm/dist/$f;
+        done
+      - touch node_modules/7z-wasm/7zz.wasm
+      - npx vite-node --script scripts/build-demo-stream-assets.ts
+      - VERSION_NAME=$$VERSION$$ npm run cap:build:android
+    ndk: r27c
+    gradleprops:
+      - unsignedRelease
+
+AllowedAPKSigningKeys: faf0971cb78f1db254a8ac8cdda7a12c3963335e4b48c2b9e07a952b891ae82f
+
+AutoUpdateMode: Version %v
+UpdateCheckMode: HTTP
+UpdateCheckData: 
+  https://github.com/chrisgleissner/c64commander/releases/latest/download/c64commander-android-version.txt|versionCode=(\d+)|.|versionName=(\S+)
+CurrentVersion: 1.3.2
+CurrentVersionCode: 5093
