@@ -2076,8 +2076,53 @@ Builds:
         apk --release
     ndk: r28c
 
+  - versionName: 2.12.1
+    versionCode: 3584
+    commit: 749ad2af9dbfe2ff547f5dc786ce48f9c24df310
+    sudo:
+      - apt-get update
+      - apt-get install -y ninja-build gcc libc-dev rustup
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - test
+      - web
+      - windows
+    prebuild:
+      - FLUTTER_VERSION=$(grep flutter .fvmrc | cut -d "\"" -f4)
+      - '[[ $FLUTTER_VERSION ]]'
+      - git -C $$flutter$$ checkout -f $FLUTTER_VERSION
+      - sdkmanager 'cmake;3.18.1'
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - sed -i -e '/core-google-shortcuts/d' $PUB_CACHE/hosted/pub.dev/flutter_shortcuts_new-*/android/build.gradle.kts
+      - pushd .pub-cache/hosted/pub.dev/geolocator_android-*/android
+      - sed -i -e '/gms/d' build.gradle
+      - cd src/main/java/com/baseflow/geolocator/location
+      - rm FusedLocationClient.java
+      - sed -i -e '/if (forceAndroidLocationManager) {/,/^  }/c return new LocationManagerClient(context,
+        locationOptions);}' -e '/isGooglePlayServicesAvailable/,/^  }/d' -e '/gms/d'
+        GeolocationManager.java
+      - popd
+      - sed -i -e "s/'stable'/'1.101.0'/" 
+        $PUB_CACHE/hosted/pub.dev/flutter_vodozemac-*/cargokit/build_tool/lib/src/builder.dart
+      - sed -i -e '/play-services-cronet/d' $PUB_CACHE/hosted/pub.dev/cronet_http-*/android/build.gradle
+    scandelete:
+      - .pub-cache
+    build:
+      - rustup default 1.101.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --dart-define=cronetHttpNoPlay=true
+    ndk: r28c
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags v\d+.\d+.\d+
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 2.12.0
-CurrentVersionCode: 3582
+CurrentVersion: 2.12.1
+CurrentVersionCode: 3584
