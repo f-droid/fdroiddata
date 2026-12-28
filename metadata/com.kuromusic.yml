@@ -1,0 +1,55 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Depends on YouTube Music for the catalog and playback, Monochrome and other
+      streaming sources for tracks, and optional third-party lyrics providers. Animated
+      cover art and artist artwork may contact Apple Music, Spotify, Tidal, and the
+      community Canvas manifest at vivimusicanvas.mkmdevilmi.workers.dev. Server instances
+      and lyrics sources are configurable.
+Categories:
+  - Internet
+  - Multimedia
+  - Online Media Player
+License: GPL-3.0-only
+AuthorName: KiritoAPT2
+AuthorEmail: kuromusicoficial@gmail.com
+AuthorWebSite: https://kiritoapt2.github.io/KuroMusic-Web
+SourceCode: https://github.com/KiritoAPT2/KuroMusic
+IssueTracker: https://github.com/KiritoAPT2/KuroMusic/issues
+Changelog: https://github.com/KiritoAPT2/KuroMusic/releases
+
+AutoName: KuroMusic
+
+RepoType: git
+Repo: https://github.com/KiritoAPT2/KuroMusic.git
+
+Builds:
+  - versionName: 2.3.2
+    versionCode: 50
+    commit: 9afb8fc0d8f017e874ec68ca2a5b5e74f5e6c126
+    timeout: 10800
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential python3-pip
+    gradle:
+      - foss
+    output: build/outputs/apk/foss/release/KuroMusic-Foss.apk
+    prebuild: sed -i 's/compileSdk = 37/compileSdkVersion = "android-37.0"/' build.gradle.kts
+      && rm -rf src/main/res/values-DE
+    scandelete:
+      - app/libs/onnxruntime-android-1.28.0-automix.aar
+      - app/src/main/jniLibs/armeabi-v7a/libffmpegJNI.so
+      - app/src/main/jniLibs/x86_64/libffmpegJNI.so
+      - app/src/main/jniLibs/arm64-v8a/libffmpegJNI.so
+    build:
+      - bash ../native/ffmpeg/build.sh
+      - bash ../native/onnxruntime/build.sh
+      - sdkmanager "platforms;android-37.0"
+    ndk: r27
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: 
+  build.gradle.kts|kuroVersionCode"\]\s*=\s*(\d+)|build.gradle.kts|kuroVersionName"\]\s*=\s*"([^"]+)"
+CurrentVersion: 2.3.2
+CurrentVersionCode: 50
