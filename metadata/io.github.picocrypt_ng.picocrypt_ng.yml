@@ -388,13 +388,185 @@ Builds:
         strict :app:minifyReleaseWithR8 --rerun :app:assembleRelease; done
       - sha256sum "$$OUT$$"
 
+  - versionName: '3.1'
+    versionCode: 301001
+    commit: ec3d1c1ef38f2b372e63a217e4bebbc565846ad2
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y golang-go/trixie-backports golang-src/trixie-backports
+        gcc libc-dev make jq openjdk-21-jdk-headless
+      - update-java-alternatives --set java-1.21.0-openjdk-amd64
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-armeabi-v7a-release-unsigned.apk
+    binary: 
+      https://github.com/Picocrypt-NG/Picocrypt-NG/releases/download/%v/Picocrypt-NG-android-armeabi-v7a.apk
+    srclibs:
+      - go@f5502b774a978526436e7e00b1ddcdd37467d183
+    prebuild:
+      - sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+      - sed -i -e '/^org\.gradle\.jvmargs=/s/$/ -XX:ActiveProcessorCount=4/' ../gradle.properties
+      - printf '\norg.gradle.workers.max=4\nkotlin.daemon.jvmargs=-XX:ActiveProcessorCount=4\n'
+        >> ../gradle.properties
+      - printf '\nPICOCRYPT_VERSION_NAME=%s\nPICOCRYPT_VERSION_CODE=%s\n' "$$VERSION$$"
+        "$(( $$VERCODE$$ / 10 ))" >> ../gradle.properties
+    scandelete:
+      - src/internal
+    build:
+      - pushd $$go$$/src
+      - GOROOT_BOOTSTRAP=/usr/lib/go ./make.bash
+      - popd
+      - export GOROOT=$$go$$
+      - export GOPATH="$HOME/go"
+      - export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+      - export GOTOOLCHAIN=local
+      - export GOFLAGS="-buildvcs=false"
+      - go -C ../../src install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+      - mkdir -p "$HOME/go/pkg/gomobile"
+      - pushd ..
+      - ./build-gomobile.sh
+      - popd
+      - taskset --cpu-list 0-3 gradle --no-daemon --dependency-verification strict
+        :app:assembleRelease
+    ndk: 30.0.16248370
+
+  - versionName: '3.1'
+    versionCode: 301002
+    commit: ec3d1c1ef38f2b372e63a217e4bebbc565846ad2
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y golang-go/trixie-backports golang-src/trixie-backports
+        gcc libc-dev make jq openjdk-21-jdk-headless
+      - update-java-alternatives --set java-1.21.0-openjdk-amd64
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
+    binary: 
+      https://github.com/Picocrypt-NG/Picocrypt-NG/releases/download/%v/Picocrypt-NG-android-arm64-v8a.apk
+    srclibs:
+      - go@f5502b774a978526436e7e00b1ddcdd37467d183
+    prebuild:
+      - sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+      - sed -i -e '/^org\.gradle\.jvmargs=/s/$/ -XX:ActiveProcessorCount=4/' ../gradle.properties
+      - printf '\norg.gradle.workers.max=4\nkotlin.daemon.jvmargs=-XX:ActiveProcessorCount=4\n'
+        >> ../gradle.properties
+      - printf '\nPICOCRYPT_VERSION_NAME=%s\nPICOCRYPT_VERSION_CODE=%s\n' "$$VERSION$$"
+        "$(( $$VERCODE$$ / 10 ))" >> ../gradle.properties
+    scandelete:
+      - src/internal
+    build:
+      - pushd $$go$$/src
+      - GOROOT_BOOTSTRAP=/usr/lib/go ./make.bash
+      - popd
+      - export GOROOT=$$go$$
+      - export GOPATH="$HOME/go"
+      - export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+      - export GOTOOLCHAIN=local
+      - export GOFLAGS="-buildvcs=false"
+      - go -C ../../src install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+      - mkdir -p "$HOME/go/pkg/gomobile"
+      - pushd ..
+      - ./build-gomobile.sh
+      - popd
+      - taskset --cpu-list 0-3 gradle --no-daemon --dependency-verification strict
+        :app:assembleRelease
+    ndk: 30.0.16248370
+
+  - versionName: '3.1'
+    versionCode: 301003
+    commit: ec3d1c1ef38f2b372e63a217e4bebbc565846ad2
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y golang-go/trixie-backports golang-src/trixie-backports
+        gcc libc-dev make jq openjdk-21-jdk-headless
+      - update-java-alternatives --set java-1.21.0-openjdk-amd64
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-x86-release-unsigned.apk
+    binary: 
+      https://github.com/Picocrypt-NG/Picocrypt-NG/releases/download/%v/Picocrypt-NG-android-x86.apk
+    srclibs:
+      - go@f5502b774a978526436e7e00b1ddcdd37467d183
+    prebuild:
+      - sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+      - sed -i -e '/^org\.gradle\.jvmargs=/s/$/ -XX:ActiveProcessorCount=4/' ../gradle.properties
+      - printf '\norg.gradle.workers.max=4\nkotlin.daemon.jvmargs=-XX:ActiveProcessorCount=4\n'
+        >> ../gradle.properties
+      - printf '\nPICOCRYPT_VERSION_NAME=%s\nPICOCRYPT_VERSION_CODE=%s\n' "$$VERSION$$"
+        "$(( $$VERCODE$$ / 10 ))" >> ../gradle.properties
+    scandelete:
+      - src/internal
+    build:
+      - pushd $$go$$/src
+      - GOROOT_BOOTSTRAP=/usr/lib/go ./make.bash
+      - popd
+      - export GOROOT=$$go$$
+      - export GOPATH="$HOME/go"
+      - export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+      - export GOTOOLCHAIN=local
+      - export GOFLAGS="-buildvcs=false"
+      - go -C ../../src install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+      - mkdir -p "$HOME/go/pkg/gomobile"
+      - pushd ..
+      - ./build-gomobile.sh
+      - popd
+      - taskset --cpu-list 0-3 gradle --no-daemon --dependency-verification strict
+        :app:assembleRelease
+    ndk: 30.0.16248370
+
+  - versionName: '3.1'
+    versionCode: 301004
+    commit: ec3d1c1ef38f2b372e63a217e4bebbc565846ad2
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y golang-go/trixie-backports golang-src/trixie-backports
+        gcc libc-dev make jq openjdk-21-jdk-headless
+      - update-java-alternatives --set java-1.21.0-openjdk-amd64
+    gradle:
+      - yes
+    output: build/outputs/apk/release/app-x86_64-release-unsigned.apk
+    binary: 
+      https://github.com/Picocrypt-NG/Picocrypt-NG/releases/download/%v/Picocrypt-NG-android-x86_64.apk
+    srclibs:
+      - go@f5502b774a978526436e7e00b1ddcdd37467d183
+    prebuild:
+      - sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+      - sed -i -e '/^org\.gradle\.jvmargs=/s/$/ -XX:ActiveProcessorCount=4/' ../gradle.properties
+      - printf '\norg.gradle.workers.max=4\nkotlin.daemon.jvmargs=-XX:ActiveProcessorCount=4\n'
+        >> ../gradle.properties
+      - printf '\nPICOCRYPT_VERSION_NAME=%s\nPICOCRYPT_VERSION_CODE=%s\n' "$$VERSION$$"
+        "$(( $$VERCODE$$ / 10 ))" >> ../gradle.properties
+    scandelete:
+      - src/internal
+    build:
+      - pushd $$go$$/src
+      - GOROOT_BOOTSTRAP=/usr/lib/go ./make.bash
+      - popd
+      - export GOROOT=$$go$$
+      - export GOPATH="$HOME/go"
+      - export PATH="$GOROOT/bin:$GOPATH/bin:$PATH"
+      - export GOTOOLCHAIN=local
+      - export GOFLAGS="-buildvcs=false"
+      - go -C ../../src install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+      - mkdir -p "$HOME/go/pkg/gomobile"
+      - pushd ..
+      - ./build-gomobile.sh
+      - popd
+      - taskset --cpu-list 0-3 gradle --no-daemon --dependency-verification strict
+        :app:assembleRelease
+    ndk: 30.0.16248370
+
 AllowedAPKSigningKeys: e2f2a971231aa0b86882c63b87b689c71632c6d55168b1ce856952d07f6172b7
 
 MaintainerNotes: |-
-  The 3.0 recipes use the published source and the Go 1.27.4 source tag.
+  The 3.1 recipes use the published source and the Go 1.27.5 source tag.
   Match the release runner's four CPUs for Gradle and Kotlin. A different number
-  of visible CPUs can change the emitted DEX. scanignore covers frozen crypto
-  and ZIP test fixtures.
+  of visible CPUs can change the emitted DEX. scandelete removes flagged test
+  fixtures under src/internal.
 
 AutoUpdateMode: None
 UpdateCheckMode: None
@@ -403,5 +575,5 @@ VercodeOperation:
   - 10 * %c + 2
   - 10 * %c + 3
   - 10 * %c + 4
-CurrentVersion: '3.0'
-CurrentVersionCode: 300004
+CurrentVersion: '3.1'
+CurrentVersionCode: 301004
