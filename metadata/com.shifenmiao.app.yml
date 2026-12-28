@@ -24,8 +24,7 @@ AutoName: OneBox
 
 RepoType: git
 Repo: https://github.com/wangzhishou/OneBox.git
-Binaries: 
-  https://github.com/wangzhishou/OneBox/releases/download/%v/OneBox-%v-foss-arm64-release.apk
+Binaries: https://images.oneboxable.com/fdroid/OneBox-%v-foss-arm64-release.apk
 
 Builds:
   - versionName: 1.5.9
@@ -74,10 +73,36 @@ Builds:
       - web
     ndk: 30.0.16248370
 
+  - versionName: 1.6.3
+    versionCode: 163
+    commit: 5587e419a6e6b98856334da4dd11ef043dbbb3ce
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y make cmake ninja-build
+    gradle:
+      - foss
+      - arm64
+    prebuild:
+      - sdkmanager "cmake;3.22.1"
+      - free -h
+      - sed -i -e '/mirrors.cloud.tencent.com/d' -e '/maven.aliyun.com/d' -e '/foojay/d'
+        -e '/artifact.bytedance.com/,/^        }$/d' ../settings.gradle.kts ../build.gradle.kts
+        ../build-logic/settings.gradle.kts
+      - sed -i -e 's/-Xmx16g/-Xmx8g/' -e 's/-Xmx4g/-Xmx2g/' ../gradle.properties
+      - echo 'org.gradle.parallel=false' >> ../gradle.properties
+      - echo 'org.gradle.workers.max=1' >> ../gradle.properties
+      - echo 'subprojects { tasks.configureEach { if (name.contains("intVital")) enabled
+        = false } }' >> ../build.gradle.kts
+    scandelete:
+      - core/weather/libs
+      - web
+    ndk: 30.0.16248370
+
 AllowedAPKSigningKeys: d9fae06e908409d79e18b661e50fbf675727dd1c3c384a7867ed81aae824c5ff
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^[0-9.]*$
 UpdateCheckData: gradle/libs.versions.toml|versionCode = "(\d+)"|.|versionName = "([\d.]+)"
-CurrentVersion: 1.6.1
-CurrentVersionCode: 161
+CurrentVersion: 1.6.3
+CurrentVersionCode: 163
