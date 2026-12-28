@@ -1,0 +1,62 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Fetches component updates from Google (update.googleapis.com), installs
+      extensions from the Chrome Web Store and uses Google Translation when asked
+      to.
+Categories:
+  - Browser
+  - Internet
+License: GPL-2.0-only
+AuthorName: jqssun
+SourceCode: https://github.com/jqssun/android-titanium-browser
+IssueTracker: https://github.com/jqssun/android-titanium-browser/issues
+Changelog: https://github.com/jqssun/android-titanium-browser/releases
+
+AutoName: Titanium
+
+RepoType: git
+Repo: https://github.com/jqssun/android-titanium-browser.git
+Binaries: 
+  https://github.com/jqssun/android-titanium-browser/releases/download/v%v/%v-0%c-foss.apk
+
+Builds:
+  - versionName: 159.0.8154.112
+    versionCode: 815411274
+    commit: d81aa6627983aa72d9213d5e886ac306753decf1
+    timeout: 86400
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y g++ make libc-dev clang lld llvm cmake ninja-build pkg-config
+        python3-setuptools python3-pillow file lsb-release xz-utils zstd zlib1g-dev
+        libzstd-dev libxml2-dev libssl-dev libncurses-dev rustup golang-go gperf clang-format
+        maven sdkmanager openjdk-25-jdk imagemagick librsvg2-bin
+      - apt-get install -y libasound2-dev libatspi2.0-dev libbluetooth-dev libbrlapi-dev
+        libbz2-dev libc6-dev libcairo2-dev libcap-dev libcups2-dev libcurl4-gnutls-dev
+        libdrm-dev libelf-dev libevdev-dev libffi-dev libgbm-dev libglib2.0-dev libglu1-mesa-dev
+        libgtk-3-dev libkrb5-dev libnspr4-dev libnss3-dev libpam0g-dev libpci-dev
+        libpulse-dev libsctp-dev libspeechd-dev libsqlite3-dev libsystemd-dev libudev-dev
+        libva-dev libxkbcommon-dev libxshmfence-dev libxslt1-dev libxss-dev libxt-dev
+        libxtst-dev
+    output: chromium/src/out/Default/apks/ChromePublic.apk
+    prebuild:
+      - git -C vanadium fetch --tags
+      - GIT_COMMITTER_NAME=fdroid GIT_COMMITTER_EMAIL=fdroid@localhost ./foss.sh prebuild
+    scanignore:
+      - chromium/src/base/android/java/src/org/chromium/base/BundleUtils.java
+      - chromium/src/base/android/java/src/org/chromium/base/WrappedClassLoader.java
+      - chromium/src/components/language/content/browser/ulp_language_code_locator/geolanguage-data_rank*.bin
+      - chromium/src/components/web_distiller/core/data/distillable_page_model_new.bin
+      - chromium/src/components/web_distiller/core/data/long_page_model.bin
+      - chromium/src/package.json
+      - chromium/src/third_party/rust/chromium_crates_io/vendor/jxl-v*/src/util/dither_32x32.bin
+    build: ./foss.sh build
+
+AllowedAPKSigningKeys: 095540494d53f48ca051bc86c392c46edb29725da5592bd8af3c3d027b3166bb
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: HTTP
+UpdateCheckData: 
+  https://github.com/jqssun/android-titanium-browser/releases/latest/download/version.txt|(\d+)|https://github.com/jqssun/android-titanium-browser/releases/latest|releases/tag/v([\d.]+)
+CurrentVersion: 159.0.8154.112
+CurrentVersionCode: 815411274
