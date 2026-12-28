@@ -1,0 +1,48 @@
+Categories:
+  - Navigation
+  - Note
+License: MIT
+AuthorName: Antonio Corrales
+SourceCode: https://github.com/DesarrolloAntonio/AdventureLog-Client
+IssueTracker: https://github.com/DesarrolloAntonio/AdventureLog-Client/issues
+
+AutoName: AdventureLog
+
+RepoType: git
+Repo: https://github.com/DesarrolloAntonio/AdventureLog-Client.git
+Binaries: 
+  https://github.com/DesarrolloAntonio/AdventureLog-Client/releases/download/v%v/composeApp-fdroid-release.apk
+
+Builds:
+  - versionName: 1.7.0
+    versionCode: 24
+    commit: 36cc6daf8265c80c3f19cb1914455dfe1d82fff4
+    subdir: composeApp
+    gradle:
+      - fdroid
+    rm:
+      - feature/map-google
+    prebuild:
+      - sed -i -e '/mapGoogle/d' build.gradle.kts
+      - sed -i -e '/map-google/d' ../settings.gradle.kts
+      - sed -i -e '/jvmToolchain/d' ../core/resources/build.gradle.kts
+      - sed -i -e '/jvmToolchain/d' 
+        ../build-logic/convention/src/main/kotlin/com/desarrollodroide/adventurelog/KotlinMultiplatform.kt
+    scanignore:
+      - feature/world/src/androidMain/assets/earth.bin.gz
+
+AllowedAPKSigningKeys: 7d540aebb849a4ad9237dba1ace4f6dc069e91b8cd140496d2206fb3abd9366b
+
+MaintainerNotes: |-
+  feature/map-google is the Google Maps backend, used only by the play flavor; it is removed
+  (with its settings include and the playImplementation line) so the scanner passes.
+  jvmToolchain(17) is removed so the build runs on the buildserver's default JDK 21; upstream
+  releases are built with JDK 17 and the output is identical (checked with apksigcopier for 1.3.2).
+  earth.bin.gz is map data, not code: which country each pixel of the globe belongs to. It is made
+  from public-domain Natural Earth boundaries by feature/world/earth.py (see feature/world/GLOBE.md).
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: gradle.properties|versionCode=(\d+)|.|versionName=(.*)
+CurrentVersion: 1.7.0
+CurrentVersionCode: 24
