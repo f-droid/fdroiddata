@@ -1,0 +1,62 @@
+Categories:
+  - System
+License: GPL-3.0-only
+AuthorName: GokturkA1
+SourceCode: https://github.com/GokturkA1/XHermes
+IssueTracker: https://github.com/GokturkA1/XHermes/issues
+Changelog: https://github.com/GokturkA1/XHermes/releases
+
+AutoName: XHermes
+
+RepoType: git
+Repo: https://github.com/GokturkA1/XHermes.git
+Binaries: 
+  https://github.com/GokturkA1/XHermes/releases/download/v%v/XHermes-v%v-fdroid-release.apk
+
+Builds:
+  - versionName: 3.2.5
+    versionCode: 325000
+    commit: e990f3172ec1d8f8d80225ff03a13559394297a5
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y autoconf automake libtool make build-essential nodejs npm
+        rustup
+    gradle:
+      - yes
+    prebuild:
+      - sed -i '/api\.xposed\.info/d;/hasReleaseKeystore/d' build.gradle
+      - rustup default 1.101.0
+      - rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android
+        x86_64-linux-android
+      - cargo fetch --manifest-path ../xhermes-ffi/rust/Cargo.toml
+      - pushd ../..
+      - npm ci
+      - find node_modules/@react-native/gradle-plugin -name '*.kt*' -exec sed -i 's/jvmToolchain(17)/jvmToolchain(21)/g;s/VERSION_17/VERSION_21/g'
+        {} +
+      - rm -rf node_modules/react-native/React node_modules/fb-dotslash node_modules/hermes-compiler/hermesc/osx-bin
+        node_modules/hermes-compiler/hermesc/win64-bin node_modules/react-native/ReactAndroid/publish.gradle
+      - popd
+    scanignore:
+      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
+      - node_modules/react-native-safe-area-context/android/build.gradle
+    build:
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - export ANDROID_NDK_HOME=$$NDK$$
+      - export CARGO_NET_OFFLINE=true
+      - chmod +x ../xhermes-ffi/build-rust.sh
+      - ../xhermes-ffi/build-rust.sh
+    ndk: r27b
+    gradleprops:
+      - IS_FDROID=true
+
+AllowedAPKSigningKeys: 81c759983cf7af948e2823e100742df8d4ee689fc9a77054e63d8c0659ed89a9
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+$
+VercodeOperation:
+  - '%c * 1000'
+UpdateCheckData: android/app/build.gradle|def baseVersionCode = (\d+)|.|def baseVersionName
+  = "([^"]+)"
+CurrentVersion: 3.2.5
+CurrentVersionCode: 325000
