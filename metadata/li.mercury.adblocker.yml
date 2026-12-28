@@ -37,10 +37,32 @@ Builds:
       - ANDROID_NDK_HOME=$$NDK$$ ADBLOCKER_NATIVE_ONLY=1 ./scripts/build.sh --locked
     ndk: 29.0.14206865
 
+  - versionName: 0.1.27
+    versionCode: 28
+    commit: af4b87a9854e52652e8d85798ed35afe800c440f
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc libc-dev rustup
+    gradle:
+      - yes
+    rm:
+      - fuzz/seeds
+      - testdata/quic/aioquic-v2-initial.bin
+    prebuild:
+      - sed -i -e '/signingConfig = /d' build.gradle.kts
+      - rust="$(awk -F'"' '/^channel/ {print $2}' ../../rust-toolchain.toml)"
+      - rustup toolchain install "$rust" --profile minimal
+      - rustup target add --toolchain "$rust" aarch64-linux-android x86_64-linux-android
+    build:
+      - cd ../..
+      - ANDROID_NDK_HOME=$$NDK$$ ADBLOCKER_NATIVE_ONLY=1 ./scripts/build.sh --locked
+    ndk: 29.0.14206865
+
 AllowedAPKSigningKeys: eaf493477abe47f3ffefed83c605087a4ecff906ae56d42e724b0c301f00bf1d
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: module/module.prop|versionCode=(\d+)|.|version=v(.+)
-CurrentVersion: 0.1.13
-CurrentVersionCode: 14
+CurrentVersion: 0.1.27
+CurrentVersionCode: 28
