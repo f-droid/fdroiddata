@@ -1,0 +1,133 @@
+Categories:
+  - Local Media Player
+License: AGPL-3.0-or-later
+AuthorName: Dara Sok Moun
+SourceCode: https://github.com/mounsokdara/video-player
+IssueTracker: https://github.com/mounsokdara/video-player/issues
+Changelog: https://github.com/mounsokdara/video-player/releases
+
+AutoName: Video Player
+
+RepoType: git
+Repo: https://github.com/mounsokdara/video-player.git
+
+Builds:
+  - versionName: 1.0.8
+    versionCode: 171
+    commit: 9d08dde4b86a4d56bfcd390449747ac727d91bcc
+    sudo:
+      - apt-get update
+      - apt-get install -y make gcc libc6-dev
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-fdroid-release.apk
+    binary: 
+      https://github.com/mounsokdara/video-player/releases/download/v%v/Video_Player_%v_armeabi_b-F-Droid.apk
+    srclibs:
+      - flutter@stable
+      - FFmpeg@n7.1
+    prebuild:
+      - flutterVersion=$(sed -n -E 's/.*flutter-version:[[:space:]]*"?([0-9.]+).*/\1/p'
+        .github/workflows/build-apk.yml | head -n1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - sed -i -e '/maven {$/,/^        }$/d' android/build.gradle.kts
+      - sed -i -e '/download\.flutter\.io/,+2d' android/settings.gradle.kts
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - bash scripts/gen-assets.sh
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - bash scripts/patch-jni-build-id.sh
+      - rm -rf .ffmpeg-src && cp -r $$FFmpeg$$ .ffmpeg-src && rm -rf .ffmpeg-src/.git
+      - ANDROID_NDK_HOME=$$NDK$$ bash scripts/build_ffmpeg.sh armeabi-v7a
+      - $$flutter$$/bin/flutter build apk --release --flavor fdroid --split-per-abi
+        --target-platform android-arm --dart-define=FDROID=true --dart-define=APP_VERSION=$(cut
+        -d+ -f1 version.txt) --dart-define=APP_BUILD=$(cut -d+ -f2 version.txt | tr
+        -d '[:space:]')
+    ndk: 28.2.13676358
+
+  - versionName: 1.0.8
+    versionCode: 172
+    commit: 9d08dde4b86a4d56bfcd390449747ac727d91bcc
+    sudo:
+      - apt-get update
+      - apt-get install -y make gcc libc6-dev
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-fdroid-release.apk
+    binary: 
+      https://github.com/mounsokdara/video-player/releases/download/v%v/Video_Player_%v_arm64_b-F-Droid.apk
+    srclibs:
+      - flutter@stable
+      - FFmpeg@n7.1
+    prebuild:
+      - flutterVersion=$(sed -n -E 's/.*flutter-version:[[:space:]]*"?([0-9.]+).*/\1/p'
+        .github/workflows/build-apk.yml | head -n1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - sed -i -e '/maven {$/,/^        }$/d' android/build.gradle.kts
+      - sed -i -e '/download\.flutter\.io/,+2d' android/settings.gradle.kts
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - bash scripts/gen-assets.sh
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - bash scripts/patch-jni-build-id.sh
+      - rm -rf .ffmpeg-src && cp -r $$FFmpeg$$ .ffmpeg-src && rm -rf .ffmpeg-src/.git
+      - ANDROID_NDK_HOME=$$NDK$$ bash scripts/build_ffmpeg.sh arm64-v8a
+      - $$flutter$$/bin/flutter build apk --release --flavor fdroid --split-per-abi
+        --target-platform android-arm64 --dart-define=FDROID=true --dart-define=APP_VERSION=$(cut
+        -d+ -f1 version.txt) --dart-define=APP_BUILD=$(cut -d+ -f2 version.txt | tr
+        -d '[:space:]')
+    ndk: 28.2.13676358
+
+  - versionName: 1.0.8
+    versionCode: 173
+    commit: 9d08dde4b86a4d56bfcd390449747ac727d91bcc
+    sudo:
+      - apt-get update
+      - apt-get install -y make gcc libc6-dev
+    output: build/app/outputs/flutter-apk/app-x86_64-fdroid-release.apk
+    binary: 
+      https://github.com/mounsokdara/video-player/releases/download/v%v/Video_Player_%v_x86_64_b-F-Droid.apk
+    srclibs:
+      - flutter@stable
+      - FFmpeg@n7.1
+    prebuild:
+      - flutterVersion=$(sed -n -E 's/.*flutter-version:[[:space:]]*"?([0-9.]+).*/\1/p'
+        .github/workflows/build-apk.yml | head -n1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - sed -i -e '/maven {$/,/^        }$/d' android/build.gradle.kts
+      - sed -i -e '/download\.flutter\.io/,+2d' android/settings.gradle.kts
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - bash scripts/gen-assets.sh
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - bash scripts/patch-jni-build-id.sh
+      - rm -rf .ffmpeg-src && cp -r $$FFmpeg$$ .ffmpeg-src && rm -rf .ffmpeg-src/.git
+      - ANDROID_NDK_HOME=$$NDK$$ bash scripts/build_ffmpeg.sh x86_64
+      - $$flutter$$/bin/flutter build apk --release --flavor fdroid --split-per-abi
+        --target-platform android-x64 --dart-define=FDROID=true --dart-define=APP_VERSION=$(cut
+        -d+ -f1 version.txt) --dart-define=APP_BUILD=$(cut -d+ -f2 version.txt | tr
+        -d '[:space:]')
+    ndk: 28.2.13676358
+
+AllowedAPKSigningKeys: fd5c65cc4aba8e32aea3182b5ab8ebc4c0b52e9f0861a8dfca721d02c71b7db6
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
+UpdateCheckData: version.txt|\+(\d+)|.|(.+)\+
+CurrentVersion: 1.0.8
+CurrentVersionCode: 173
