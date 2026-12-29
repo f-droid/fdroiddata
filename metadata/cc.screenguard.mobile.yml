@@ -1,0 +1,112 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Optionally connects to ScreenGuard Cloud, a hosted service whose server
+      code is not public. Self-hosted ScreenGuard servers are free software (AGPL-3.0)
+      and work without it.
+Categories:
+  - Digital Wellbeing
+License: AGPL-3.0-or-later
+AuthorName: Adam Bielawny
+SourceCode: https://github.com/adambie/screenguard-mobile
+IssueTracker: https://github.com/adambie/screenguard-mobile/issues
+Changelog: https://github.com/adambie/screenguard-mobile/releases
+
+AutoName: ScreenGuard
+
+RepoType: git
+Repo: https://github.com/adambie/screenguard-mobile.git
+
+Builds:
+  - versionName: 0.0.20
+    versionCode: 201
+    commit: 9218095afcb4de89073bbce8328fa6ee0f5861e2
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - web
+      - windows
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" .github/workflows/release.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export APP_VERSION=$(sed -n -E 's/^version:\ (.*)\+.*/\1/p' pubspec.yaml)
+      - '[[ $APP_VERSION ]]'
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+        --dart-define=APP_VERSION=$APP_VERSION --dart-define=UPDATE_CHECK=false
+
+  - versionName: 0.0.20
+    versionCode: 202
+    commit: 9218095afcb4de89073bbce8328fa6ee0f5861e2
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - web
+      - windows
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" .github/workflows/release.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export APP_VERSION=$(sed -n -E 's/^version:\ (.*)\+.*/\1/p' pubspec.yaml)
+      - '[[ $APP_VERSION ]]'
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm64
+        --dart-define=APP_VERSION=$APP_VERSION --dart-define=UPDATE_CHECK=false
+
+  - versionName: 0.0.20
+    versionCode: 203
+    commit: 9218095afcb4de89073bbce8328fa6ee0f5861e2
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - ios
+      - linux
+      - macos
+      - web
+      - windows
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" .github/workflows/release.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export APP_VERSION=$(sed -n -E 's/^version:\ (.*)\+.*/\1/p' pubspec.yaml)
+      - '[[ $APP_VERSION ]]'
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-x64
+        --dart-define=APP_VERSION=$APP_VERSION --dart-define=UPDATE_CHECK=false
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 0.0.20
+CurrentVersionCode: 203
