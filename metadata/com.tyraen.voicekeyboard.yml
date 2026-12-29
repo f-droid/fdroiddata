@@ -434,9 +434,40 @@ Builds:
       - speechRuntimeToolsDir=/tmp/voice-keyboard-onnxruntime-tools
       - speechRuntimeJobs=3
 
+  - versionName: 2.0.2
+    versionCode: 95
+    commit: f3061cc6a32078c580baf0b3d9e715f2d5adcc6b
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential curl patch python3-venv rustup
+    gradle:
+      - yes
+    prebuild: printf '\nspeechRuntimeNdk=%s\n' "$$NDK$$" >> ../gradle.properties
+    build:
+      - export ANDROID_HOME="$$SDK$$" ARM64_ONLY=true JOBS=3 RUSTUP_TOOLCHAIN=1.101.0
+      - rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-linux-android
+        --no-self-update
+      - tools=/tmp/voice-keyboard-onnxruntime-tools
+      - python3 ../tools/onnxruntime/build.py prepare --work-dir ../external/onnxruntime
+        --tools-dir "$tools" --model src/main/assets/silero_vad.ort
+      - PATH=$(PYTHONPATH=../tools/onnxruntime python3 -B -c 'import argparse, build,
+        pathlib, sys; args = argparse.Namespace(tools_dir=pathlib.Path(sys.argv[1]));
+        print(build.tools_environment(args, build.read_lock())[1]["PATH"])' "$tools")
+      - bash ../tools/local-asr/build.sh
+      - bash ../tools/local-asr/tinyasr/build.sh
+    ndk: 29.0.14206865
+    preassemble:
+      - buildSpeechRuntime
+    gradleprops:
+      - speechRuntimeAar=build/onnxruntime/onnxruntime-reduced.aar
+      - speechRuntimeWorkDir=external/onnxruntime
+      - speechRuntimeToolsDir=/tmp/voice-keyboard-onnxruntime-tools
+      - speechRuntimeJobs=3
+
 AllowedAPKSigningKeys: 59799188ebba74894b1b41928a3a8456221461d12f80899784dba7579ba7a988
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 2.0.0
-CurrentVersionCode: 93
+CurrentVersion: 2.0.2
+CurrentVersionCode: 95
