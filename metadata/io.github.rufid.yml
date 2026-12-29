@@ -109,6 +109,25 @@ Builds:
     gradleprops:
       - rufid.includePayloads=true
 
+  - versionName: 1.2.0
+    versionCode: 10
+    commit: 97e7f1da85045aa4e08e2bfbe96f6ae172f85809
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends autoconf automake clang cmake cpio
+        dosfstools file flex g++ libgcrypt20-dev libgpg-error-dev libtool libtool-bin
+        lld llvm make mingw-w64 mtools nasm ninja-build p7zip-full patch perl pkg-config
+    gradle:
+      - yes
+    prebuild: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+    build:
+      - export PATH=$PATH:/usr/sbin
+      - bash ../scripts/fdroid/stage-source-payloads.sh
+    ndk: r29
+    gradleprops:
+      - rufid.includePayloads=true
+
 MaintainerNotes: |-
   Payloads must not be extracted from any opaque APK. FreeDOS uses the official
   FreeDOS 1.4 LiteUSB archive only as a verified package/source input; the
@@ -120,7 +139,11 @@ MaintainerNotes: |-
   generation requires the libgcrypt m4 macro, but the Android build disables
   NTFS-3G crypto support.
 
+  Since 1.2.0, NASM assembles the Free FDISK MBR from BOOTNORM.ASM, and the
+  UEFI:NTFS image includes the read-only x64 NTFS driver built from pinned
+  EfiFs sources.
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$
-CurrentVersion: 1.1.1
-CurrentVersionCode: 9
+CurrentVersion: 1.2.0
+CurrentVersionCode: 10
