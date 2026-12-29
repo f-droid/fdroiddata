@@ -564,8 +564,42 @@ Builds:
       - cd ../..
       - sh scripts/build-phone-engine.sh $$VERSION$$
 
+  - versionName: 10.10.0
+    versionCode: 101000
+    commit: a4c50fe024232d50c2e5ef94d6e648b55c5659b1
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y nodejs npm
+      - apt-get install -y -t trixie-backports golang-go
+    gradle:
+      - yes
+    srclibs:
+      - GlimStone@v5.3.1
+    prebuild:
+      - ln -s $$GlimStone$$ ../../../gs-compose
+      - cd ../../web
+      - node -e 'const fs = require("fs"); const p = JSON.parse(fs.readFileSync("package.json"));
+        delete p.devDependencies["bombvault-lint-ts"]; fs.writeFileSync("package.json",
+        JSON.stringify(p, null, 2)); const l = JSON.parse(fs.readFileSync("package-lock.json"));
+        delete l.packages[""].devDependencies["bombvault-lint-ts"]; for (const k of
+        ["lint-ts", "lint-ts/node_modules/typescript", "node_modules/bombvault-lint-ts"])
+        delete l.packages[k]; fs.writeFileSync("package-lock.json", JSON.stringify(l,
+        null, 2))'
+      - npm ci --legacy-peer-deps
+      - npm run build:scanner
+      - npm run build
+    scandelete:
+      - web/node_modules
+      - internal/zfs/testdata
+      - internal/diskimage/testdata
+      - internal/diskimage/linuxdisk/testdata
+    build:
+      - cd ../..
+      - sh scripts/build-phone-engine.sh $$VERSION$$
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
 UpdateCheckData: android/gradle.properties|bombvaultVersionCode=(\d+)|.|bombvaultVersion=([\d.]+)
-CurrentVersion: 10.9.6
-CurrentVersionCode: 100906
+CurrentVersion: 10.10.0
+CurrentVersionCode: 101000
