@@ -1,0 +1,48 @@
+Categories:
+  - Multimedia
+License: MIT
+AuthorName: MassiveEQ contributors
+WebSite: https://massiveeq.org/
+SourceCode: https://github.com/massiveadam/massiveeq
+IssueTracker: https://github.com/massiveadam/massiveeq/issues
+Changelog: https://github.com/massiveadam/massiveeq/releases?q=android-v
+Liberapay: massiveadam
+
+AutoName: MassiveEQ
+
+RepoType: git
+Repo: https://github.com/massiveadam/massiveeq.git
+Binaries: 
+  https://github.com/massiveadam/massiveeq/releases/download/android-v%v/MassiveEQ-%v.apk
+
+Builds:
+  - versionName: 0.2.2
+    versionCode: 17
+    commit: daa1734ae9affaae8ab6f85c0272868293079177
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake make g++ rustup xz-utils
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    prebuild:
+      - sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+      - rustup show active-toolchain
+      - cargo install cargo-ndk --version 4.1.2 --locked
+      - cargo fetch --manifest-path ../../Cargo.toml --locked --target aarch64-linux-android
+        --target x86_64-linux-android
+      - ../native/build-deps.sh --fetch-only
+    ndk: 30.0.16248370
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
+AllowedAPKSigningKeys: ad4ae21e6446260ccce114026fa40458a79a97ba96d535d468a251f3d0f814e7
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^android-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 0.2.2
+CurrentVersionCode: 17
