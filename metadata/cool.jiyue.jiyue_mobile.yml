@@ -1,0 +1,59 @@
+Categories:
+  - Note
+  - Writing
+License: MIT
+AuthorName: limitcool
+SourceCode: https://github.com/limitcool/jiyue
+IssueTracker: https://github.com/limitcool/jiyue/issues
+Changelog: https://github.com/limitcool/jiyue/releases
+
+AutoName: Jiyue
+
+RepoType: git
+Repo: https://github.com/limitcool/jiyue.git
+
+Builds:
+  - versionName: 0.6.2
+    versionCode: 23
+    commit: ea4f3529e01dc362342a335e3fd264fc308c715a
+    subdir: mobile
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc libc-dev clang cmake ninja-build pkg-config rustup
+    output: build/app/outputs/flutter-apk/app-foss-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - installer
+      - mobile/ios
+    prebuild:
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" ../.github/workflows/release.yml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - sed -i -e '/maven\.aliyun\.com/d' android/build.gradle.kts
+      - sed -i -e '/maven\.aliyun\.com/d' android/settings.gradle.kts
+      - sed -i -e 's|https://pub\.flutter-io\.cn|https://pub.dev|g' pubspec.lock
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - cd ..
+      - rustup show active-toolchain
+      - rustup target add aarch64-linux-android armv7-linux-androideabi
+      - rustup target add x86_64-linux-android
+      - cargo fetch --locked
+    scandelete:
+      - mobile/.pub-cache
+    build:
+      - export CI=true
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export ANDROID_HOME="$$SDK$$"
+      - export ANDROID_NDK_HOME="$$NDK$$"
+      - python3 ../scripts/build-android-ffi.py --locked
+      - $$flutter$$/bin/flutter build apk --release --flavor foss --dart-define=FOSS_BUILD=true
+    ndk: 27.0.12077973
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v([0-9]+\.[0-9]+\.[0-9]+)$
+UpdateCheckData: mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 0.6.2
+CurrentVersionCode: 23
