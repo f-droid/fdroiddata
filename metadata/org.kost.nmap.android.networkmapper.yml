@@ -7,15 +7,6 @@ Bitcoin: 1588ArbHPcb5VtpZPQgue9iPZ9LiA1eEjF
 Litecoin: LSHhNebrbzLqRYR5JzXk9NkgEiXLKhQvZW
 
 AutoName: NetworkMapper
-Description: |-
-  This frontend will help you to download and install Nmap as well as use it. Nmap
-  will help you to discover hosts, protocols, open ports, services and its
-  configuration and vulnerabilities on networks.
-
-  Supports all known Android architectures: arm, mips and x86.
-
-  Nmap binaries are transferred using HTTPS by default and are fetched from the
-  following port: <a href="https://github.com/kost/nmap-android">https://github.com/kost/nmap-android</a>
 
 RepoType: git
 Repo: https://github.com/kost/NetworkMapper.git
@@ -28,10 +19,27 @@ Builds:
     gradle:
       - yes
 
-MaintainerNotes: https://github.com/kost/NetworkMapper/issues/7
+  - versionName: '2.2'
+    versionCode: 13
+    commit: f4416073f361dfe9d57982c811cecab203977e02
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends build-essential bzip2 file gawk
+    gradle:
+      - yes
+    prebuild: sed -i 's/sorted(files)/sorted(f for f in files if not f.endswith(".class"))/'
+      ../scripts/build-nmap.sh
+    build: ../scripts/build-nmap.sh > /tmp/networkmapper-build.log 2>&1 || { tail
+      -100 /tmp/networkmapper-build.log; exit 1; }
+    ndk: r27c
 
-ArchivePolicy: 0
-AutoUpdateMode: None
-UpdateCheckMode: None
-CurrentVersion: '1.7'
-CurrentVersionCode: 8
+MaintainerNotes: |-
+  Upstream declares GPL-2.0-or-later in the README. See https://github.com/kost/NetworkMapper/issues/7
+  The build script verifies the Nmap and OpenSSL source archives against pinned
+  SHA-256 hashes. Exclude precompiled Java classes from the Nmap data archive.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '2.2'
+CurrentVersionCode: 13
