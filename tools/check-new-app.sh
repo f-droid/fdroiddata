@@ -36,7 +36,7 @@ for mr in $mr_list; do
   for appid in $(echo "$diff"| git apply --whitespace=nowarn --summary | sed -n "s|^ create mode .* metadata/\(.*\).yml|\1|p"); do
     TMP_DIR=$(mktemp -d)
     (cd $TMP_DIR && echo "$diff" | git apply --whitespace=nowarn --include="metadata/$appid.yml")
-    repo=$(sed -n -E 's#\s*Repo: (https://(github.com|gitlab.com|codeberg.org)/.*)#\1#p' "$TMP_DIR/metadata/$appid.yml" | sed 's/.git$//')
+    repo=$(sed -n -E 's#\s*Repo: (https://(github.com|gitlab.com|codeberg.org)/\S*)\s*#\1#p' "$TMP_DIR/metadata/$appid.yml" | sed 's/.git$//')
     echo Checking repo $repo
     if [[ "$repo" ]]; then
       if [[ $(curl -s -o /dev/null -w "%{http_code}" $repo) == "404" ]]; then echo "$repo 404"; continue; fi
