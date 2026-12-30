@@ -1,0 +1,42 @@
+Categories:
+  - App Manager
+  - Browser
+License: Apache-2.0
+AuthorName: Alexander Vice
+SourceCode: https://github.com/Valghora/shrimpl
+IssueTracker: https://github.com/Valghora/shrimpl/issues
+Changelog: https://github.com/Valghora/shrimpl/blob/HEAD/CHANGELOG.md
+
+AutoName: Shrimpl
+
+RepoType: git
+Repo: https://github.com/Valghora/shrimpl.git
+Binaries: https://github.com/Valghora/shrimpl/releases/download/v%v/shrimpl-%v.apk
+
+Builds:
+  - versionName: 1.7.1
+    versionCode: 171
+    commit: 623043065a854026ae2318f0e6455a0c4dca2e22
+    subdir: shrimpl
+    gradle:
+      - standard
+    srclibs:
+      - SheveryAPI@v14.6.4
+    prebuild:
+      - sed -i -e "/include ':demo'/d" -e "s/, ':rish'//" -e "/include ':server-shared'/d"
+        $$SheveryAPI$$/settings.gradle
+      - sed -i -e 's#gradle-[0-9.rc-]*-bin.zip#gradle-9.9.4-bin.zip#' $$SheveryAPI$$/gradle/wrapper/gradle-wrapper.properties
+      - gradle -p $$SheveryAPI$$ -PpublishLibrary=true :aidl:publishToMavenLocal :shared:publishToMavenLocal
+        :api:publishToMavenLocal :provider:publishToMavenLocal
+      - sed -i -e 
+        's#maven("https://raw.githubusercontent.com/HmnDev-Tech/Shevery-API/maven")#mavenLocal()#'
+        ../settings.gradle.kts
+
+AllowedAPKSigningKeys: 56737529a5fbc77239cbe9ae2e4d35055af9224a57b09e266dec331d402873dd
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]\.[0-9]$
+UpdateCheckData: 
+  gradle.properties|shrimpl\.appVersionCode=(\d+)|gradle.properties|shrimpl\.appVersion=(.+)
+CurrentVersion: 1.7.1
+CurrentVersionCode: 171
