@@ -20,7 +20,7 @@ function repo_time {
   elif [[ $1 =~ https://codeberg.org/.* ]]; then
     curl -s $(echo $1 | sed -e 's|codeberg.org|codeberg.org/api/v1/repos|') \
     | jq -r '"\((now - (.created_at | sub("\\+[0-9:]+"; "Z") | fromdateiso8601)) / 3600 / 24 | floor) \(.stars_count)"'
-  elif  [[ $1 =~ https://codeberg.org/.* ]]; then
+  elif  [[ $1 =~ https://gitlab.com/.* ]]; then
     glab repo view $1 -F json \
     | jq -r '"\((now - (.created_at | sub("\\.[0-9]+"; "") | fromdateiso8601)) / 3600 / 24 | floor) \(.star_count)"'
   fi
