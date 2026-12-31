@@ -56,9 +56,49 @@ Builds:
       - pnpm --filter @vault/platform-mobile exec cap sync android
     ndk: 27.3.13750724
 
+  - versionName: 0.44.0
+    versionCode: 220840638
+    commit: 8c429080a38c68bf3b0765d6e9781ccda0707c8b
+    subdir: clients/mobile/android/app
+    sudo:
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+      - apt-get install -y build-essential pkg-config libssl-dev rustup
+      - npm install -g pnpm@12.29.0
+      - sdkmanager "platforms;android-37.0"
+    gradle:
+      - yes
+    output: build/outputs/apk/release/*.apk
+    prebuild:
+      - cd ../../../..
+      - pnpm install --frozen-lockfile
+    scanignore:
+      - node_modules/.pnpm/@capacitor+cli@*/node_modules/@capacitor/cli/assets/capacitor-cordova-android-plugins.tar.gz
+    scandelete:
+      - node_modules
+      - packages/core-rust/tests/fixtures/attachments-scan.bin
+      - clients/desktop/vendor
+      - clients/extension/src/fixtures/imports
+      - e2e/hars
+      - e2e/identity-site/imports
+      - scripts/entry-icons/icons
+    build:
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - rustup default 1.100.1
+      - rustup target add aarch64-linux-android armv7-linux-androideabi
+      - rustup target add x86_64-linux-android i686-linux-android
+      - cargo install cargo-ndk@4.1.2 wasm-pack@0.13.1 --locked
+      - cd ../../../..
+      - bash scripts/install-wasm-bindgen.sh
+      - pnpm run core:build
+      - ANDROID_NDK_HOME=$$NDK$$ pnpm run ffi:build:android
+      - pnpm --filter @vault/platform-mobile exec cap sync android
+    ndk: 27.3.13750724
+
 AllowedAPKSigningKeys: 464f5e913c22d580f58a4667a3adb2b720e6fcce05f7c0605cb45602fb97ece1
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^[0-9.]+-android$
-CurrentVersion: 0.43.0
-CurrentVersionCode: 220339282
+CurrentVersion: 0.44.0
+CurrentVersionCode: 220840638
