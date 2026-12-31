@@ -1,0 +1,52 @@
+AntiFeatures:
+  NonFreeAssets:
+    en-US: The Quran images and audio that the app downloads are used with permission,
+      not under a free licence.
+  TetheredNet:
+    en-US: Quran images and audio come only from the author's servers under sayed.app,
+      and the address cannot be changed in the app.
+Categories:
+  - Religion
+License: GPL-3.0-or-later
+AuthorName: abusayed0206
+AuthorWebSite: https://sayed.app
+WebSite: https://quran.sayed.app
+SourceCode: https://github.com/abusayed0206/banglaquran-apps
+IssueTracker: https://github.com/abusayed0206/banglaquran-apps/issues
+
+AutoName: Bangla Quran
+
+RepoType: git
+Repo: https://github.com/abusayed0206/banglaquran-apps.git
+Binaries: 
+  https://github.com/abusayed0206/banglaquran-apps/releases/download/android-v%v/bangla-quran-audio-%v.apk
+
+Builds:
+  - versionName: 1.2.0
+    versionCode: 1002000
+    commit: 6eb47d3d142bf33c6a92bf7ba9d9b297355aa602
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential npm rustup
+    output: 
+      src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+    prebuild: cargo --version
+    build:
+      - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+      - export NDK_HOME=$$NDK$$
+      - npm install --prefix "$HOME/node" --no-audit --no-fund node@26.13.1
+      - export PATH="$HOME/node/node_modules/.bin:$JAVA_HOME/bin:$HOME/.cargo/bin:$PATH"
+      - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > src-tauri/gen/android/gradlew
+      - chmod +x src-tauri/gen/android/gradlew
+      - npm ci --no-audit --no-fund
+      - npm run tauri -- android build --apk --target aarch64 armv7 --ci -- --locked
+    ndk: 29.0.14206865
+
+AllowedAPKSigningKeys: 33305fcc6d92dda10308a0ce235a81386639de886a3b99cb30dbcabd4344045d
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^android-v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: 
+  src-tauri/tauri.android.conf.json|"versionCode":\s*(\d+)|src-tauri/tauri.conf.json|"version":\s*"([^"]+)"
+CurrentVersion: 1.2.0
+CurrentVersionCode: 1002000
