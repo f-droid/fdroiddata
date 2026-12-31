@@ -284,7 +284,42 @@ Builds:
       - node_modules
     ndk: 27.1.12297006
 
+  - versionName: 1.8.0
+    versionCode: 10800
+    commit: a7b809ba012e75d5bd3b91bc39ff5ac31afa1ca4
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y nodejs npm
+      - npm install -g pnpm@10
+    init:
+      - cd ../..
+      - pnpm install --frozen-lockfile
+      - pnpm remove expo-dev-client
+      - patch -p1 -d node_modules/expo-camera/android < patches/expo-camera-remove-google-mlkit.patch
+    gradle:
+      - yes
+    prebuild:
+      - cd ../..
+      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i '/jvmTarget/s/17/21/' node_modules/@react-native-community/datetimepicker/android/build.gradle
+      - sed -i '/jvmTarget\|JavaVersion/s/17/21/' node_modules/react-native-worklets/android/build.gradle.kts
+        node_modules/react-native-reanimated/android/build.gradle.kts
+      - sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/'
+        android/gradle.properties
+      - sed -i 's/^expo.useLegacyPackaging=.*/expo.useLegacyPackaging=true/' android/gradle.properties
+    scanignore:
+      - node_modules/hermes-compiler/hermesc/linux64-bin
+      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
+      - node_modules/react-native/ReactAndroid/publish.gradle
+      - node_modules/react-native-safe-area-context/android/build.gradle
+      - node_modules/react-native-svg/android/build.gradle
+    scandelete:
+      - node_modules
+    ndk: 27.1.12297006
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.7.1
-CurrentVersionCode: 10701
+CurrentVersion: 1.8.0
+CurrentVersionCode: 10800
