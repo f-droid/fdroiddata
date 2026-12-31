@@ -40,9 +40,33 @@ Builds:
       - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
         --replace unaligned.apk $$OUT$$
 
+  - versionName: 0.3.0
+    versionCode: 18
+    commit: 0c7d8eeaccf6be2405d8c3b2a93de2094613519e
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake make g++ rustup xz-utils
+    gradle:
+      - yes
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    prebuild:
+      - sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+      - rustup show active-toolchain
+      - cargo install cargo-ndk --version 4.1.2 --locked
+      - cargo fetch --manifest-path ../../Cargo.toml --locked --target aarch64-linux-android
+        --target x86_64-linux-android
+      - ../native/build-deps.sh --fetch-only
+    ndk: 30.0.16248370
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
 AllowedAPKSigningKeys: ad4ae21e6446260ccce114026fa40458a79a97ba96d535d468a251f3d0f814e7
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^android-v[0-9]+\.[0-9]+\.[0-9]+$
-CurrentVersion: 0.2.2
-CurrentVersionCode: 17
+CurrentVersion: 0.3.0
+CurrentVersionCode: 18
