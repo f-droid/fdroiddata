@@ -1,0 +1,57 @@
+AntiFeatures:
+  NonFreeAdd:
+    en-US: The catalog may list non-free applications from external publishers.
+  NonFreeNet:
+    en-US: The catalog links to external services including Google Play and GitHub.
+  TetheredNet:
+    en-US: App discovery depends on the public CoreFetch catalog service.
+Categories:
+  - App Manager
+  - App Store & Updater
+License: GPL-3.0-only
+AuthorName: Jamal El Hizazi
+AuthorWebSite: https://jamal.elhizazi.me
+WebSite: https://shizucorefetch.siwane.xyz
+SourceCode: https://github.com/elhizazi1/ShizuCoreFetch
+IssueTracker: https://github.com/elhizazi1/ShizuCoreFetch/issues
+Changelog: https://github.com/elhizazi1/ShizuCoreFetch/releases
+
+AutoName: ShizuCoreFetch
+
+RepoType: git
+Repo: https://github.com/elhizazi1/ShizuCoreFetch.git
+Binaries: 
+  https://github.com/elhizazi1/ShizuCoreFetch/releases/download/foss-v%v/app-foss.apk
+
+Builds:
+  - versionName: 2.5.6-foss
+    versionCode: 17
+    commit: adbd5f9652741a15550e35f3d39d78af1e8c897d
+    subdir: app
+    gradle:
+      - foss
+    srclibs:
+      - reproducible-apk-tools@v0.3.0
+    rm:
+      - app/src/standard
+      - app/src/testStandard
+      - app/google-services.json.example
+      - gradle/standard-firebase.gradle
+      - fastlane
+    prebuild:
+      - sed -i '/com.google.gms:google-services:4.4.1/d' ../build.gradle.kts
+      - sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+    gradleprops:
+      - corefetchEdition=foss
+    postbuild:
+      - mv $$OUT$$ unaligned.apk
+      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
+        --replace unaligned.apk $$OUT$$
+
+AllowedAPKSigningKeys: e2c3218f11a99520da349eb1b561befba7485f9033d4157976ce88e8624ea767
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^foss-v[0-9]+\.[0-9]+\.[0-9]+-foss$
+UpdateCheckData: app/build.gradle.kts|versionCode = (\d+)||^foss-v(.+)$
+CurrentVersion: 2.5.6-foss
+CurrentVersionCode: 17
