@@ -1,0 +1,87 @@
+Categories:
+  - Wallet
+License: MIT
+AuthorName: Nexatrode
+AuthorWebSite: https://nexatrode.com
+WebSite: https://nexawal.com
+SourceCode: https://github.com/Nexatrode/nexawal-android
+IssueTracker: https://github.com/Nexatrode/nexawal-android/issues
+Changelog: https://github.com/Nexatrode/nexawal-android/blob/HEAD/CHANGELOG.md
+
+Name: NexaWal
+AutoName: nexawal
+
+RepoType: git
+Repo: https://github.com/Nexatrode/nexawal-android.git
+
+Builds:
+  - versionName: 1.0.7
+    versionCode: 101
+    commit: ee39ab770c99d5687bc35c1c1ecc4288e049c955
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential protobuf-compiler rustup
+    gradle:
+      - yes
+    forcevercode: true
+    rm:
+      - MoneroWalletCoreFFI/monero-oxide-output/resp.bin
+    prebuild:
+      - sed -i -e 's/versionCode = .*/versionCode = $$VERCODE$$/' build.gradle.kts
+      - sed -i -e '/isMinifyEnabled/s/false/true/' build.gradle.kts
+      - sed -i -e 's/"arm64-v8a", "x86_64"/"arm64-v8a"/' build.gradle.kts
+      - sed -i -e '/^android {/a\    packaging { jniLibs { useLegacyPackaging = true
+        } }' build.gradle.kts
+    build:
+      - rustup default 1.97.1
+      - rustup target add aarch64-linux-android x86_64-linux-android
+    ndk: 27.1.12297006
+    gradleprops:
+      - nexawalFdroid=true
+
+  - versionName: 1.0.7
+    versionCode: 102
+    commit: ee39ab770c99d5687bc35c1c1ecc4288e049c955
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential protobuf-compiler rustup
+    gradle:
+      - yes
+    forcevercode: true
+    rm:
+      - MoneroWalletCoreFFI/monero-oxide-output/resp.bin
+    prebuild:
+      - sed -i -e 's/versionCode = .*/versionCode = $$VERCODE$$/' build.gradle.kts
+      - sed -i -e '/isMinifyEnabled/s/false/true/' build.gradle.kts
+      - sed -i -e 's/"arm64-v8a", "x86_64"/"x86_64"/' build.gradle.kts
+      - sed -i -e '/^android {/a\    packaging { jniLibs { useLegacyPackaging = true
+        } }' build.gradle.kts
+    build:
+      - rustup default 1.97.1
+      - rustup target add aarch64-linux-android x86_64-linux-android
+    ndk: 27.1.12297006
+    gradleprops:
+      - nexawalFdroid=true
+
+MaintainerNotes: |
+  Native Monero core is rebuilt from the MoneroWalletCoreFFI submodule by the
+  default Gradle path (do not package committed .so files).
+  The RPC endpoint is configurable. Fiat rates and transaction explorer lookups
+  are optional and disabled by default; review network AntiFeatures against the
+  actual release behavior rather than assuming a fixed service dependency.
+  Privacy policy: https://nexawal.com/privacy/
+  The nexawalFdroid property omits the Terms of Use agreement.
+  See docs/FDROID.md and docs/REPRODUCIBLE_BUILD.md in the app repo.
+  minSdk is 30.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+CurrentVersion: 1.0.7
+CurrentVersionCode: 102
