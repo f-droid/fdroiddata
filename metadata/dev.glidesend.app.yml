@@ -1,0 +1,66 @@
+Categories:
+  - Connectivity
+  - File Transfer
+License: Apache-2.0
+AuthorName: Mohamed Refaat
+SourceCode: https://github.com/MohamedRef/glidesend
+IssueTracker: https://github.com/MohamedRef/glidesend/issues
+Changelog: https://github.com/MohamedRef/glidesend/blob/HEAD/CHANGELOG.md
+
+AutoName: GlideSend
+
+RepoType: git
+Repo: https://github.com/MohamedRef/glidesend.git
+
+Builds:
+  - versionName: 1.9.4
+    versionCode: 109041
+    commit: b6e819a3d4b3df039730dccd928d4f924616a88b
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential rustup
+    output: target/android/app/build/outputs/apk/release/app-release-unsigned.apk
+    binary: 
+      https://github.com/MohamedRef/glidesend/releases/download/v%v/GlideSend-%v-android-arm32v7.apk
+    scanignore:
+      - vendor/dioxus-desktop/src/assets/default_icon.bin
+    build:
+      - rustup show active-toolchain
+      - rustup target add armv7-linux-androideabi
+      - cargo install --locked --version $(sed -n -E 's/.*cargo install cargo-ndk
+        --version ([0-9.]+).*/\1/p' .github/workflows/release.yml) cargo-ndk
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - ANDROID_NDK_HOME=$$NDK$$ GLIDESEND_ANDROID_ABI=armeabi-v7a ./scripts/android-bundle.sh
+    ndk: 29.0.14206865
+
+  - versionName: 1.9.4
+    versionCode: 109042
+    commit: b6e819a3d4b3df039730dccd928d4f924616a88b
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential rustup
+    output: target/android/app/build/outputs/apk/release/app-release-unsigned.apk
+    binary: 
+      https://github.com/MohamedRef/glidesend/releases/download/v%v/GlideSend-%v-android-arm64v8.apk
+    scanignore:
+      - vendor/dioxus-desktop/src/assets/default_icon.bin
+    build:
+      - rustup show active-toolchain
+      - rustup target add aarch64-linux-android
+      - cargo install --locked --version $(sed -n -E 's/.*cargo install cargo-ndk
+        --version ([0-9.]+).*/\1/p' .github/workflows/release.yml) cargo-ndk
+      - export PATH="$HOME/.cargo/bin:$PATH"
+      - ANDROID_NDK_HOME=$$NDK$$ GLIDESEND_ANDROID_ABI=arm64-v8a ./scripts/android-bundle.sh
+    ndk: 29.0.14206865
+
+AllowedAPKSigningKeys: 9eff1546c4d4579555f1a24a824869e9dff9fcbd8d139a448565a561b057e707
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+UpdateCheckData: android/gradle/app/build.gradle.kts|versionCode = (\d+)|Cargo.toml|(?m)^version
+  = "(\d+\.\d+\.\d+)"
+CurrentVersion: 1.9.4
+CurrentVersionCode: 109042
