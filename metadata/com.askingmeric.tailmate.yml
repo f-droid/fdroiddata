@@ -1,0 +1,41 @@
+Categories:
+  - Connectivity
+  - File Transfer
+License: BSD-3-Clause
+AuthorName: Meriç Aşkın (bioluks)
+SourceCode: https://github.com/bioluks/TailMate
+IssueTracker: https://github.com/bioluks/TailMate/issues
+Changelog: https://github.com/bioluks/TailMate/blob/HEAD/CHANGELOG.txt
+
+AutoName: TailMate
+
+RequiresRoot: true
+
+RepoType: git
+Repo: https://github.com/bioluks/TailMate.git
+Binaries: 
+  https://github.com/bioluks/TailMate/releases/download/v%v/TailMate-companion-v%v.apk
+
+Builds:
+  - versionName: 4.2.1_tailscale1.106.4
+    versionCode: 40200100
+    commit: f39b8e11421b0f68a822f0451003b621a1c99627
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless
+    output: build/TailMate-companion-v*-unsigned.apk
+    prebuild: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+    scandelete:
+      - files
+    build:
+      - export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
+      - export ANDROID_HOME=$$SDK$$
+      - python3 android/build.py --unsigned --output build
+
+AllowedAPKSigningKeys: 3e3238fa4a9ecbcfb5c4bb6b3e7166ad5af3b6e667b02b2015e3cc966d9cd089
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+_tailscale[0-9.]+$
+UpdateCheckData: module.prop|versionCode=(\d+)|.|version=(\S+)
+CurrentVersion: 4.2.1_tailscale1.106.4
+CurrentVersionCode: 40200100
