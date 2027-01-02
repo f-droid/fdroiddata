@@ -1,0 +1,75 @@
+AntiFeatures:
+  NonFreeAssets:
+    en-US: The Quran text and its font are the King Fahd Glorious Quran Printing Complex's,
+      which reserves its rights and grants their free use.
+  NonFreeNet:
+    en-US: Recitations stream from mp3quran.net.
+Categories:
+  - Religion
+License: GPL-3.0-or-later
+AuthorName: sigmasd
+AuthorWebSite: https://github.com/sigmaSd
+SourceCode: https://github.com/sigmaSd/hifz
+IssueTracker: https://github.com/sigmaSd/hifz/issues
+Changelog: https://github.com/sigmaSd/hifz/releases
+
+AutoName: Hifz
+
+RepoType: git
+Repo: https://github.com/sigmaSd/hifz.git
+Binaries: https://github.com/sigmaSd/hifz/releases/download/v%v/hifz-%v.apk
+
+Builds:
+  - versionName: 0.7.1
+    versionCode: 701
+    commit: d0df28670aee6ffbf6e7f4b6defa32a607682068
+    timeout: 43200
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y --no-install-recommends cmake curl emscripten=3.1.69+dfsg-3
+        g++ patch
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y --no-install-recommends clang ninja-build xz-utils zip
+      - apt-get install -y -t forky npm
+      - npm install -g pnpm@12.30.1
+      - mkdir -p /home/runner/work/node-android/node-android/work /home/runner/work/ort-web
+      - chown -R vagrant /home/runner
+    output: dist/fdroid/hifz.apk
+    srclibs:
+      - Node@v24.22.3
+      - onnxruntime@v1.30.0
+    prebuild:
+      - sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm install --frozen-lockfile
+      - node tools/fetch-mushaf.ts
+      - node tools/fetch-tilawa.ts
+      - ORT_SRC=$$onnxruntime$$ tools/build-ort.sh fetch
+    scanignore:
+      - data/kfgqpc/qalun-3.0.zip
+      - data/kfgqpc/hafs-3.0.zip
+    scandelete:
+      - node_modules
+    build:
+      - node_version=$(sed -n 's/^export const NODE_VERSION = "\(.*\)";$/\1/p' vendor/nodeapk/src/android/runtime.ts)
+      - NODE_SRC=$$Node$$ WORK=/home/runner/work/node-android/node-android/work NDK=$$NDK$$
+        JOBS=4 vendor/node-android/build.sh "$node_version" arm64 > node-build.log
+        2>&1 || { tail -n 200 node-build.log; exit 1; }
+      - JOBS=4 tools/build-ort.sh build > ort-build.log 2>&1 || { tail -n 200 ort-build.log;
+        exit 1; }
+      - node tools/build-data.ts
+      - pnpm exec vp build
+      - pnpm exec vp pack
+      - node vendor/nodeapk/src/cli.ts build . --unsigned --out dist/fdroid/hifz.apk
+        --runtime "vendor/node-android/out/node-v$node_version-android-arm64.tar.xz"
+    ndk: r29
+
+AllowedAPKSigningKeys: 3eed7d31c088b3af0b25a2c342fff269f89fba13c06a1449923c31ebcbcb1f06
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+UpdateCheckName: Ignore
+UpdateCheckData: package.json|"versionCode":\s*(\d+)|.|"version":\s*"(\d+\.\d+\.\d+)"
+CurrentVersion: 0.7.1
+CurrentVersionCode: 701
