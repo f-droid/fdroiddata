@@ -184,9 +184,35 @@ Builds:
     postbuild: $$reproducible-apk-tools$$/inplace-fix.py --zipalign fix-newlines $$OUT$$
       'META-INF/services/*'
 
+  - versionName: 6.7.1
+    versionCode: 13
+    commit: 6b25b9cd8e5245895b617283a5b4d96265595b01
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y gcc libc-dev
+      - apt-get install -y -t trixie-backports golang-go
+    gradle:
+      - yes
+    srclibs:
+      - go@go1.27.0
+      - reproducible-apk-tools@v0.3.2
+    prebuild:
+      - export goVersion=$(grep go\  ../third_party/croc-src/go.mod | cut -d " " -f2
+        | head -n1)
+      - '[[ $goVersion ]]'
+      - git -C $$go$$ checkout -f go$goVersion
+    build:
+      - pushd $$go$$/src
+      - ./make.bash
+      - popd
+      - ln -sfn $$go$$ ../.fdroid-go
+    postbuild: $$reproducible-apk-tools$$/inplace-fix.py --zipalign fix-newlines $$OUT$$
+      'META-INF/services/*'
+
 AllowedAPKSigningKeys: 73aa29bf436123e6765233d11f05ed82d8ee72d4d3f8d9a00ed6a270be9a296a
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 6.7.0
-CurrentVersionCode: 12
+CurrentVersion: 6.7.1
+CurrentVersionCode: 13
