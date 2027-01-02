@@ -1,0 +1,96 @@
+Categories:
+  - Internet
+  - Messaging
+License: AGPL-3.0-only
+AuthorName: CommandLineCoding
+SourceCode: https://github.com/CommandLineCoding/Elephant
+IssueTracker: https://github.com/CommandLineCoding/Elephant/issues
+Changelog: https://github.com/CommandLineCoding/Elephant/releases
+
+AutoName: Elephant
+
+RepoType: git
+Repo: https://github.com/CommandLineCoding/Elephant.git
+
+Builds:
+  - versionName: 1.1.4
+    versionCode: 161
+    commit: 0410210b18d9a62f91b96829b55b8bb919974da3
+    subdir: mobile
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - mobile/ios
+    prebuild:
+      - sdkmanager 'cmake;3.22.1'
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" ../.github/workflows/android-release.yaml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - mobile/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-arm"
+    ndk: 28.2.13676358
+
+  - versionName: 1.1.4
+    versionCode: 162
+    commit: 0410210b18d9a62f91b96829b55b8bb919974da3
+    subdir: mobile
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - mobile/ios
+    prebuild:
+      - sdkmanager 'cmake;3.22.1'
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" ../.github/workflows/android-release.yaml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - mobile/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-arm64"
+    ndk: 28.2.13676358
+
+  - versionName: 1.1.4
+    versionCode: 163
+    commit: 0410210b18d9a62f91b96829b55b8bb919974da3
+    subdir: mobile
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - mobile/ios
+    prebuild:
+      - sdkmanager 'cmake;3.22.1'
+      - flutterVersion=$(sed -n -E "s/.*flutter-version:\ '(.*)'/\1/p" ../.github/workflows/android-release.yaml)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f $flutterVersion
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - mobile/.pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-x64"
+    ndk: 28.2.13676358
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
+UpdateCheckData: mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: 1.1.4
+CurrentVersionCode: 163
