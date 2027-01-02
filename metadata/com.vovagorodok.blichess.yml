@@ -547,8 +547,34 @@ Builds:
       - pushd ../..
       - APP_MODE=release APP_CONFIG=prod npm run build
 
-ArchivePolicy: 0
-AutoUpdateMode: None
-UpdateCheckMode: None
-CurrentVersion: 8.0.0+ble2.5.1
-CurrentVersionCode: 29
+  - versionName: 8.0.0+ble2.6.0
+    versionCode: 31
+    commit: ea83e703b125503624fe939c40422cadc146c329
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y g++ make
+      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
+      - apt-get update
+      - apt-get install -y -t forky nodejs npm
+    init:
+      - pushd ../..
+      - npm install --allow-git=root
+      - touch www/index.html
+      - npx cap update android
+      - npm run fetch-nnue
+      - sed 's/lichess\.dev/lichess.org/g' appconfig.dev.json > appconfig.prod.json
+    gradle:
+      - yes
+    rm:
+      - ios/
+    scandelete:
+      - node_modules/
+    build:
+      - pushd ../..
+      - APP_MODE=release APP_CONFIG=prod npm run build
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 8.0.0+ble2.6.0
+CurrentVersionCode: 31
